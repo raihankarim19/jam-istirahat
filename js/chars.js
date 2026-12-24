@@ -1,0 +1,127 @@
+// Characters: Rocketbox-based skinned meshes, layered motion capture, look-at, hand/foot IK, faces.
+import * as T from 'three';
+import { charMat, cube } from './shade.js';
+let P, A, NB, IX = {}, PAR, AR = [], AL = [], HN = []; const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
+const clips = { m: {}, f: {} }, MO = ['blink', 'aa', 'oh', 'smile', 'brow'];
+export function setup(chars, anims) {
+  P = chars; A = anims; const b = P.meta.bones; NB = b.length; PAR = P.meta.parent; b.forEach((n, i) => IX[n] = i);
+  for (const s of ['m', 'f']) for (const k in A.meta[s]) { const c = A.meta[s][k]; clips[s][k] = { n: c.n, r: c.r, v: c.v, q: new Int16Array(A.buf, c.q, c.n * NB * 4), h: new Int16Array(A.buf, c.h, c.n * 3) }; }
+  if (!clips.f.excite) clips.f.excite = clips.f.talk2;
+  AR = b.map((n, i) => /R$/.test(n) && i >= IX.shoulderR && i < IX.uplegR ? i : -1).filter(i => i >= 0); AL = b.map((n, i) => i >= IX.shoulderL && i < IX.uplegL ? i : -1).filter(i => i >= 0); HN = [IX.neck, IX.head];
+}
+export const recs = () => P.meta.chars;
+const arr = (C, a) => new C(P.buf, a[0], a[1]);
+const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), t6 = V(), q1 = Q(), q2 = Q(), q3 = Q(), qa = Q(), qb = Q(), qc = Q(), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), cl = (x, a, b) => Math.min(b, Math.max(a, x)), ss = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+export const smooth = damp;
+function sample(c, t, out, w, hip, loop = true) { // accumulate a clip pose into out with weight w
+  let f = t * c.r; f = loop ? (f % c.n + c.n) % c.n : cl(f, 0, c.n - 1.001); const i = Math.floor(f), j = (i + 1) % c.n, k = f - i, s = 1 / 32767, q = c.q;
+  for (let b = 0; b < NB; b++) {
+    const a = (i * NB + b) * 4, d = (j * NB + b) * 4, o = b * 4, sg = q[a] * q[d] + q[a + 1] * q[d + 1] + q[a + 2] * q[d + 2] + q[a + 3] * q[d + 3] < 0 ? -k : k, e = 1 - k;
+    const x = q[a] * e + q[d] * sg, y = q[a + 1] * e + q[d + 1] * sg, z = q[a + 2] * e + q[d + 2] * sg, v = q[a + 3] * e + q[d + 3] * sg;
+    const g = (x * out[o] + y * out[o + 1] + z * out[o + 2] + v * out[o + 3] < 0 ? -w : w) * s; out[o] += x * g; out[o + 1] += y * g; out[o + 2] += z * g; out[o + 3] += v * g;
+  }
+  if (hip) for (let m = 0; m < 3; m++) hip[m] += (c.h[i * 3 + m] * (1 - k) + c.h[j * 3 + m] * k) / 15000 * w;
+}
+const norm = q => { for (let i = 0; i < NB; i++) { const o = i * 4, l = Math.hypot(q[o], q[o + 1], q[o + 2], q[o + 3]) || 1; q[o] /= l; q[o + 1] /= l; q[o + 2] /= l; q[o + 3] /= l; } };
+const TALK = ['talk1', 'talk3', 'talk2'];
+export class Actor {
+  constructor(id, tx, opt = {}) {
+    const rec = P.meta.chars.find(c => c.name === (opt.rec || id)); this.id = id; this.rec = rec; this.sex = rec.sex; this.C = clips[rec.sex]; this.S = rec.h; this.h = rec.h * (rec.sex === 'm' ? 1.82 : 1.74); this.eyeY = rec.eye;
+    this.root = new T.Group(); this.cube = cube(); this.pos = this.root.position; this.yaw = 0;
+    const J = this.J = []; for (let i = 0; i < NB; i++) J.push(V(...rec.joints.slice(i * 3, i * 3 + 3)));
+    const bones = this.bones = J.map(() => new T.Bone());
+    bones.forEach((b, i) => { const p = PAR[i]; b.position.copy(J[i]); if (p >= 0) { b.position.sub(J[p]); bones[p].add(b); } });
+    this.restHip = bones[0].position.clone(); this.root.add(bones[0]); this.root.updateMatrixWorld(true);
+    const inv = J.map(j => new T.Matrix4().makeTranslation(-j.x, -j.y, -j.z)), sk = this.skel = new T.Skeleton(bones, inv);
+    this.meshes = rec.meshes.filter(m => m.k !== 'lens' || opt.q > 0).map(m => {
+      const g = new T.BufferGeometry(), n = m.n, pq = arr(Uint16Array, m.pos), p = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = pq[i * 3 + k] / 65535 * m.ex + m.lo[k];
+      g.setAttribute('position', new T.BufferAttribute(p, 3)); { const nr = arr(Int8Array, m.nrm), nn = new Int8Array(n * 4), ao = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { nn[i * 4] = nr[i * 4]; nn[i * 4 + 1] = nr[i * 4 + 1]; nn[i * 4 + 2] = nr[i * 4 + 2]; ao[i * 4] = nr[i * 4 + 3] * 2; } g.setAttribute('normal', new T.BufferAttribute(nn, 4, true)); g.setAttribute('aAO', new T.BufferAttribute(ao, 4, true)); } g.setAttribute('uv', new T.BufferAttribute(arr(Uint16Array, m.uv).slice(), 2, true));
+      g.setAttribute('skinIndex', new T.BufferAttribute(arr(Uint8Array, m.si).slice(), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(arr(Uint8Array, m.sw).slice(), 4, true)); g.setIndex(new T.BufferAttribute(arr(Uint16Array, m.idx).slice(), 1));
+      const face = m.morph && m.morph.blink; if (face) { g.morphTargetsRelative = true; g.morphAttributes.position = MO.map(k => { const [a, d] = m.morph[k], ii = arr(Uint16Array, a), dd = arr(Int16Array, d), o = new Float32Array(n * 3); ii.forEach((v, i) => { for (let c = 0; c < 3; c++) o[v * 3 + c] = dd[i * 3 + c] / 30000; }); return new T.BufferAttribute(o, 3); }); }
+      const mat = charMat(m.k, tx, this.cube, opt), s = new T.SkinnedMesh(g, mat); s.k = m.k; s.face = face;
+      s.geos = [g, ...(m.lod || []).map(l => { const q = new T.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); if (face) { q.morphTargetsRelative = true; q.morphAttributes = g.morphAttributes; } q.setIndex(new T.BufferAttribute(arr(Uint16Array, l).slice(), 1)); return q; })];
+      s.bind(sk, new T.Matrix4()); s.frustumCulled = false; if (face) s.morphTargetInfluences = [0, 0, 0, 0, 0]; if (m.k === 'lens') s.renderOrder = 4; else if (m.k !== 'hair') s.layers.enable(1); this.root.add(s); return s;
+    });
+    this.fx = {}; for (const s of ['L', 'R']) { // finger flexion axes in rest space
+      const h = J[IX['hand' + s]], d = J[IX['f2a' + s]].clone().sub(h).normalize(), e = J[IX['f1a' + s]].clone().sub(J[IX['f4a' + s]]), n = V().crossVectors(d, e).normalize(); if (n.y > 0) n.negate();
+      const f = { n, d, a: [] }; for (let i = 1; i < 5; i++) { const a = J[IX[`f${i}c${s}`]].clone().sub(J[IX[`f${i}a${s}`]]).normalize(); f.a[i] = V().crossVectors(a, n).normalize(); }
+      const td = J[IX['f0c' + s]].clone().sub(J[IX['f0a' + s]]).normalize(); f.a[0] = V().crossVectors(td, J[IX['f2a' + s]].clone().addScaledVector(n, .05).sub(J[IX['f0a' + s]]).normalize()).normalize(); this.fx[s] = f;
+    }
+    this.q = new Float32Array(NB * 4); this.o = new Float32Array(NB * 4); this.hip = [0, 0, 0]; this.wq = J.map(Q); this.wp = J.map(() => V()); this.lay = new Map();
+    const r = Math.random; this.speed = 0; this.t = r() * 40; this.phase = r() * 3; this.sit = 0; this.sitT = 0; this.seatH = .46; this.lean = 0; this.leanT = 0; this.idleC = 'idle'; this.nx = 4 + r() * 14; this.tkC = TALK[r() * 3 | 0];
+    this.handT = { L: null, R: null }; this.handW = { L: 0, R: 0 }; this.handP = { L: V(), R: V() }; this.grip = { L: 0, R: 0 }; this.gripT = { L: .25, R: .25 };
+    this.look = null; this.ly = 0; this.lp = 0; this.talk = 0; this.talking = false; this.blink = 0; this.nb = 1 + r() * 3; this.smile = .1; this.smileT = .1; this.dance = 0; this.danceT = 0; this.nod = 0; this.nap = 0; this.napT = 0; this.held = {}; this.bob = 0; this.mv = [0, 0]; this.sac = [0, 0, 0];
+  }
+  lod(n) { for (const m of this.meshes) m.geometry = m.geos[Math.min(n, m.geos.length - 1)]; }
+  set visible(v) { this.root.visible = v; } get visible() { return this.root.visible; }
+  bone(n) { return this.bones[IX[n]]; }
+  head(o = V()) { return this.bone('head').getWorldPosition(o).add(t4.set(0, .075 * this.S, 0)); }
+  hand(s, o = V()) { const f = this.fx[s], h = this.bone('hand' + s); return h.localToWorld(o.copy(f.d).multiplyScalar(.092).addScaledVector(f.n, .032)); }
+  gesture(k) { this.play(k === 'shake' || k === 'no' ? 'no' : 'yes', { mask: 'head' }); }
+  // one-shot overlay: mask 'all' | 'up' | 'head' | 'R'
+  play(k, o = {}) { const c = this.C[k]; if (!c) return 0; this.shot = { c, t: 0, L: Math.min(o.len || 99, c.n / c.r), m: o.mask || 'up', loop: !!o.loop }; if (o.loop) this.shot.L = o.len || 1e9; return this.shot.L; }
+  stopPlay() { if (this.shot) this.shot.L = Math.min(this.shot.L, this.shot.t + .3); }
+  mul(b, axis, a) { if (!a) return; q1.setFromAxisAngle(axis, a); qb.fromArray(this.q, b * 4); qb.premultiply(q1).normalize().toArray(this.q, b * 4); }
+  setQ(b, axis, a, w) { q1.setFromAxisAngle(axis, a); qb.fromArray(this.q, b * 4).slerp(q1, w).toArray(this.q, b * 4); }
+  fk(i) { const p = PAR[i], w = this.wq[i].fromArray(this.q, i * 4); if (p < 0) { this.wp[i].copy(this.bones[0].position); return; } w.premultiply(this.wq[p]); this.wp[i].copy(this.J[i]).sub(this.J[p]).applyQuaternion(this.wq[p]).add(this.wp[p]); }
+  // two-bone IK on chain a-f-h (parent p)
+  ik(p, a, f, h, tgt, w, pole, keep) {
+    this.fk(p); this.fk(a); this.fk(f); this.fk(h); const A0 = this.wp[a], L1 = this.J[f].distanceTo(this.J[a]), L2 = this.J[h].distanceTo(this.J[f]), hw = keep ? qc.copy(this.wq[h]) : null, d = t1.copy(tgt).sub(A0); let l = d.length(); const lm = cl(l, .12, (L1 + L2) * .996); d.divideScalar(l || 1);
+    const c = cl((L1 * L1 + lm * lm - L2 * L2) / (2 * L1 * lm), -1, 1), sn = Math.sqrt(1 - c * c), pp = t2.copy(pole).addScaledVector(d, -pole.dot(d)).normalize(), el = t3.copy(A0).addScaledVector(d, c * L1).addScaledVector(pp, sn * L1), en = t4.copy(A0).addScaledVector(d, lm);
+    q1.setFromUnitVectors(t5.copy(this.wp[f]).sub(A0).normalize(), t6.copy(el).sub(A0).normalize()); const wa = this.wa || (this.wa = Q()), wf = this.wf || (this.wf = Q()); wa.copy(q1).multiply(this.wq[a]);
+    qa.fromArray(this.q, f * 4).premultiply(wa); t5.copy(this.J[h]).sub(this.J[f]).normalize().applyQuaternion(qa); q2.setFromUnitVectors(t5, t6.copy(en).sub(el).normalize()); wf.copy(q2).multiply(qa);
+    q3.copy(this.wq[p]).invert().multiply(wa); qb.fromArray(this.q, a * 4).slerp(q3, w).toArray(this.q, a * 4); q3.copy(wa).invert().multiply(wf); qb.fromArray(this.q, f * 4).slerp(q3, w).toArray(this.q, f * 4);
+    if (keep) { this.fk(a); this.fk(f); q3.copy(this.wq[f]).invert().multiply(hw); q3.toArray(this.q, h * 4); }
+  }
+  want() { // which full-body clip should be playing
+    if (this.dance > .5 || this.danceT > .5) return this.dk || 'dance'; if (this.sitT > .5) return this.sitK || (this.table ? 'sitT' : 'sitC');
+    if (this.speed > .1) return 'loco'; if (this.pose) return this.pose; if (this.talking) return this.tkC; if (this.listen) return 'listen'; return this.idleC;
+  }
+  update(dt, time) {
+    if (!this.root.visible) return; this.t += dt; const q = this.q, hip = this.hip, C = this.C; q.fill(0); hip[0] = hip[1] = hip[2] = 0;
+    this.sit = damp(this.sit, this.sitT, 6, dt); this.lean = damp(this.lean, this.leanT, 5, dt); this.dance = damp(this.dance, this.danceT, 5, dt); this.nap = damp(this.nap, this.napT, 3, dt); this.talk = damp(this.talk, this.talking ? 1 : 0, 5, dt);
+    // idle variety
+    this.nx -= dt; if (this.nx < 0) { const r = Math.random(); if (this.idleC !== 'idle') { this.idleC = 'idle'; this.nx = 9 + r * 16; } else { this.idleC = r < .45 ? 'idle2' : r < .8 ? 'look' : r < .92 && !this.player ? 'stretch' : 'idle2'; this.nx = C[this.idleC].n / C[this.idleC].r - .4; const l = this.lay.get(this.idleC); if (l) l.t = 0; } if (this.talking) this.tkC = TALK[Math.random() * 3 | 0]; }
+    // clip layers with cross-fades
+    const w = this.want(); if (!this.lay.has(w)) this.lay.set(w, { w: this.lay.size ? 0 : 1, t: ['look', 'stretch', 'idle2'].includes(w) ? 0 : Math.random() * 6 }); let sum = 0; const kf = w === 'loco' ? 9 : 5;
+    for (const [k, l] of this.lay) { l.w = damp(l.w, k === w ? 1 : 0, kf, dt); if (l.w < .004 && k !== w) this.lay.delete(k); else sum += l.w; }
+    const v = this.speed / this.S, vw = C.walk.v, vr = C.run.v, wr = ss((v - vw * 1.35) / (vr * .8 - vw * 1.35)); if (v > .05) this.phase += dt * (v / (vw * (1 - wr) + vr * wr)) / (C.walk.n / C.walk.r * (1 - wr) + C.run.n / C.run.r * wr);
+    for (const [k, l] of this.lay) { l.t += dt; const g = l.w / sum; if (k === 'loco') { if (wr < 1) sample(C.walk, this.phase * C.walk.n / C.walk.r, q, g * (1 - wr), hip); if (wr > 0) sample(C.run, this.phase * C.run.n / C.run.r, q, g * wr, hip); } else sample(C[k], l.t, q, g, hip); }
+    norm(q);
+    // overlay: seated conversation arms, or one-shot gestures
+    const tk = this.talk, sh = this.shot; let ow = 0, om = null, oc = null, ot = 0, ol = true;
+    if (sh) { sh.t += dt; const e = Math.min(1, sh.t * 4, (sh.L - sh.t) * 3.5); if (sh.t >= sh.L) this.shot = null; else { ow = ss(e); om = sh.m; oc = sh.c; ot = sh.t; ol = sh.loop; } }
+    else if (this.sit > .5 && tk > .02) { ow = ss(tk) * .85; om = 'up'; oc = C[this.tkC]; ot = this.t; }
+    if (oc) { const o = this.o; o.fill(0); sample(oc, ot, o, 1, om === 'all' ? this.oh || (this.oh = [0, 0, 0]) : null, ol); norm(o); const put = (i, k) => { qa.fromArray(o, i * 4); qb.fromArray(q, i * 4).slerp(qa, k).toArray(q, i * 4); }; if (om === 'all') { for (let i = 0; i < NB; i++) put(i, ow); for (let m = 0; m < 3; m++) hip[m] += (this.oh[m] - hip[m]) * ow; this.oh.fill(0); } else { for (const i of HN) put(i, ow * (om === 'head' ? 1 : .6)); if (om === 'up' || om === 'R') for (const i of AR) put(i, ow); if (om === 'up') { for (const i of AL) put(i, ow); put(IX.spine1, ow * .5); put(IX.spine2, ow * .5); } } }
+    const s = this.sit, S = this.S, b0 = this.bones[0]; b0.position.set(this.restHip.x + hip[0] * S, this.restHip.y + hip[1] * S, this.restHip.z + hip[2] * S);
+    if (s > .004) b0.position.lerp(t1.set(0, this.seatH + .105 * S + (this.bk || 0), -.03), s);
+    if (this.lean > .01) { this.mul(IX.spine1, X, this.lean * .16); this.mul(IX.spine2, X, this.lean * .10); this.mul(IX.head, X, -this.lean * .16); }
+    if (this.nap > .01) { this.mul(IX.spine1, X, -.12 * this.nap); this.mul(IX.neck, X, .35 * this.nap); this.mul(IX.head, X, .28 * this.nap); }
+    if (this.id === 'bram' || this.rec.bk) for (const [k, g] of [['L', 1], ['R', -1]]) this.mul(IX['arm' + k], Z, g * .05);
+    if (tk > .01) { const tt = this.t; this.mul(IX.head, X, tk * (Math.sin(tt * 3.1) * .022 + Math.sin(tt * 5.3) * .014)); this.mul(IX.head, Y, tk * Math.sin(tt * 1.7) * .035); }
+    // gaze: spine -> neck -> head -> eyes
+    let ty = 0, tp = 0; if (this.look) { t1.copy(this.look); this.root.worldToLocal(t1); t1.sub(t2.set(0, s > .5 ? this.seatH + this.eyeY - this.restHip.y + .105 : this.eyeY, .05)); ty = Math.atan2(t1.x, t1.z); tp = -Math.atan2(t1.y, Math.hypot(t1.x, t1.z)); if (Math.abs(ty) > 2) ty = tp = 0; ty = cl(ty, -1.25, 1.25); tp = cl(tp, -.5, .6); }
+    this.ly = damp(this.ly, ty, 4.5, dt); this.lp = damp(this.lp, tp, 4.5, dt); const lk = 1 - this.dance;
+    if (this.look || Math.abs(this.ly) > .01) { this.mul(IX.spine2, Y, this.ly * .16 * lk); this.mul(IX.neck, Y, this.ly * .30 * lk); this.mul(IX.head, Y, this.ly * .38 * lk); this.mul(IX.neck, X, this.lp * .32 * lk); this.mul(IX.head, X, this.lp * .42 * lk); }
+    const sc = this.sac; sc[2] -= dt; if (sc[2] < 0) { sc[2] = .5 + Math.random() * 2.2; sc[0] = (Math.random() - .5) * (this.look ? .10 : .3); sc[1] = (Math.random() - .5) * .08; } this.ex = damp(this.ex || 0, this.ly * .16 + sc[0], 26, dt); this.ep = damp(this.ep || 0, this.lp * .2 + sc[1], 26, dt);
+    q1.setFromAxisAngle(Y, this.ex); q2.setFromAxisAngle(X, this.ep); q1.multiply(q2); q1.toArray(q, IX.eyeL * 4); q1.toArray(q, IX.eyeR * 4);
+    // legs when seated: keep the captured stance but plant the feet for this seat height
+    if (s > .02) for (const [k, g] of [['L', 1], ['R', -1]]) { const a = IX['upleg' + k], f = IX['leg' + k], h = IX['foot' + k]; for (const i of [0, IX.spine]) this.fk(i); this.fk(a); this.fk(f); this.fk(h); const ft = this.wp[h], hi = this.seatH > .6; t6.set(cl(Math.abs(ft.x), .07, this.kn || .16) * g, (hi ? this.seatH - .47 : 0) + this.J[h].y, hi ? .30 : cl(ft.z, .30, .46)); this.ik(IX.spine, a, f, h, t6.clone(), s, t5.set(g * .12, .5, 1).clone(), true); this.fk(f); q3.copy(this.wq[f]).invert(); q2.setFromAxisAngle(Y, g * .14); q3.multiply(q2); qb.fromArray(q, h * 4).slerp(q3, s).toArray(q, h * 4); this.setQ(IX['toe' + k], X, 0, s); }
+    // arms
+    for (let i = 0; i <= IX.head; i++) this.fk(i);
+    for (const [k, sg] of [['L', 1], ['R', -1]]) {
+      let tg = this.handT[k]; const want = tg ? 1 : 0; let H = tg; if (!tg && this.nap > .3) H = t1.set(sg * .08, this.seatH + .19, .20);
+      this.handW[k] = damp(this.handW[k], want || (H ? .9 : 0), 9, dt); if (H) { if (this.handW[k] < .05) { const h = IX['hand' + k]; for (const n of ['shoulder', 'arm', 'fore', 'hand']) this.fk(IX[n + k]); this.handP[k].copy(this.wp[h]); } this.handP[k].lerp(H, 1 - Math.exp(-10 * dt)); }
+      if (this.handW[k] > .01) { this.ik(IX['shoulder' + k], IX['arm' + k], IX['fore' + k], IX['hand' + k], this.handP[k], this.handW[k], t5.set(sg * .6, -.8, -.35).clone()); const h = IX['hand' + k]; qb.fromArray(q, h * 4).slerp(q3.identity(), this.handW[k] * .7).toArray(q, h * 4); }
+      const g = this.grip[k] = damp(this.grip[k], this.gripT[k], 9, dt), f = this.fx[k], gw = Math.max(this.handW[k] * .8, ss((g - .27) / .2)); if (gw > .02) for (let i = 0; i < 5; i++) { const gi = i === 1 && this.idx && k === 'R' ? this.idx.v : Math.max(.14, g), m = i ? [.95, 1.25, .8] : [.35, .4, .5]; 'abc'.split('').forEach((c, j) => this.setQ(IX[`f${i}${c}${k}`], f.a[i], gi * m[j], gw)); }
+    }
+    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(q, i * 4);
+    // face
+    const tt = this.t; this.nb -= dt; if (this.nb < 0) { this.blink = 1; this.nb = 1.4 + Math.random() * 3.8; } this.blink = Math.max(0, this.blink - dt * 6.5); this.smile = damp(this.smile, this.smileT, 4, dt);
+    const bl = Math.max(this.nap > .5 ? 1 : 0, Math.sin(Math.min(1, this.blink) * Math.PI), cl(this.lp * .35, 0, .3)), en = Math.max(0, .55 + .45 * Math.sin(tt * 2.3) + .2 * Math.sin(tt * 1.1 + 2)), aa = tk * en * Math.max(0, .34 + .36 * Math.sin(tt * 14.3) + .22 * Math.sin(tt * 8.7 + 1)), oh = tk * en * Math.max(0, .25 * Math.sin(tt * 6.1 + 2) + .3 * Math.sin(tt * 10.9));
+    const ch = this.chew ? Math.max(0, Math.sin(tt * 11)) * .22 : 0; for (const m of this.meshes) if (m.face) { const I = m.morphTargetInfluences; I[0] = bl; I[1] = Math.min(.42, aa * .55 + ch); I[2] = Math.min(.4, oh * .6); I[3] = this.smile * (1 - aa * .5); I[4] = tk * (.25 + .3 * Math.sin(tt * 1.9)) + this.smile * .15; }
+    this.root.rotation.y = this.yaw;
+  }
+}
