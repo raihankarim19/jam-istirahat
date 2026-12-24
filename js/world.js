@@ -7,9 +7,13 @@ const FL = ['tile', 'wood', 'granite', 'lob'], CON = [...FL, 'carpet', 'blue', '
 // thin clear plastic and glass: see-through face on, reflective at the rim
 export function glassy(m) { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f.call(m, s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float gF=pow(1.-saturate(abs(dot(normal,geometryViewDir))),2.6);vec3 gS=reflectedLight.indirectSpecular;gl_FragColor=vec4(outgoingLight+gS*.8,clamp(.07+.42*gF+dot(gS,vec3(.33))*.55,0.,.8));'); }; return m; }
 // one baked storey: geometry, light maps, probes, colliders
+const cat = L => { // several index buffers over the same attributes, joined into one mesh
+  const g = new T.BufferGeometry(), n = L.reduce((s, q) => s + q.attributes.position.count, 0); for (const k in L[0].attributes) { const a = L[0].attributes[k], o = new a.array.constructor(n * a.itemSize); let i = 0; for (const q of L) { o.set(q.attributes[k].array, i); i += q.attributes[k].array.length; } g.setAttribute(k, new T.BufferAttribute(o, a.itemSize, a.normalized)); }
+  const ix = new Uint32Array(L.reduce((s, q) => s + q.index.count, 0)); let i = 0, v = 0; for (const q of L) { const a = q.index.array; for (let j = 0; j < a.length; j++) ix[i++] = a[j] + v; v += q.attributes.position.count; } g.setIndex(new T.BufferAttribute(ix, 1)); return g;
+};
 export function build(p, tx, id = 5, o = {}) {
   const m = p.meta, buf = p.buf, A = (C, a) => new C(buf, a[0], a[1]), OS = o.os || 1, L = LV[id] = { id, group: new T.Group(), col: m.col, cir: m.cir, seats: m.seats, cam: m.cam, trees: m.trees, floors: [], lmr: m.lmr, lm: tx.day, lm2: tx.lamp, pr: { ...m.probes, a: A(Uint16Array, m.probes.d), mx: m.probes.mx || 12, os: OS } };
-  tx.day.channel = tx.lamp.channel = 1; const mats = {};
+  tx.day.channel = tx.lamp.channel = 1; const mats = {}, lot = {};
   for (const e of m.meshes) {
     const g = new T.BufferGeometry(), n = e.v, q = A(Uint16Array, e.pos), P = new Float32Array(n * 3), out = e.z === 3 && m.lmo; for (let i = 0; i < n * 3; i++) P[i] = q[i] / 65535 * e.ex[i % 3] + e.lo[i % 3];
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(A(Int8Array, e.nrm).slice(), 4, true)); if (e.uv[1]) g.setAttribute('uv', new T.BufferAttribute(A(Float32Array, e.uv).slice(), 2));
@@ -25,13 +29,18 @@ export function build(p, tx, id = 5, o = {}) {
         if (e.col) { const f = mt.onBeforeCompile, tt = !!e.t; mt.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCol;varying vec4 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aCol;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vC.rgb*vC.rgb;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vC.a>.499?(vC.a-.5)/.49:vC.a/.49;').replace('clamp(roughness*nPk.z*2.,.03,1.)', 'clamp((vC.a>.499?(vC.a-.5)/.49:vC.a/.49)*nPk.z*2.,.03,1.)').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=step(.4995,vC.a);'); }; const k = mt.customProgramCacheKey(); mt.customProgramCacheKey = () => k + 'c' + (e.g === 'clear' ? 'g' : ''); if (e.g === 'clear') glassy(mt); }
       }
     }
+    const sg = key + (e.g === 'solidv' && e.z === 3 ? '3' : '') + Object.keys(g.attributes).join(); (lot[sg] ||= []).push([g, e, key]);
+  }
+  // fewer, larger draws: small neighbours with the same surface become one mesh
+  const all = []; for (const k in lot) { const big = lot[k].filter(q => q[0].index.count > 36000), sm = lot[k].filter(q => q[0].index.count <= 36000); all.push(...big); if (sm.length) all.push(sm.length > 1 ? [cat(sm.map(q => q[0])), sm[0][1], sm[0][2]] : sm[0]); }
+  for (const [g, e, key] of all) {
     const s = new T.Mesh(g, mats[key]); s.renderOrder = e.g === 'clear' ? 3 : FL.includes(e.g) ? 2 : /^(wall|ceil|fac|pave|asph|grass|blok|stonew|lobby)/.test(e.g) ? 1 : 0; // big surfaces last: whatever stands in front hides them for free
     if (e.g !== 'food' && e.g !== 'clear') s.layers.enable(2); s.matrixAutoUpdate = false; s.name = e.g; s.zone = e.z; if (FL.includes(e.g)) L.floors.push(s); L.group.add(s);
   }
   L.mats = mats;
   const gm = W.glassMat || new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, color: '#cfe4e2' });
   if (!W.glassMat) gm.onBeforeCompile = s => { Object.assign(s.uniforms, G); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN,vP;').replace('#include <project_vertex>', '#include <project_vertex>\nvN=mat3(modelMatrix)*normal;vP=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN,vP;uniform vec3 uDay,uLamp;').replace('#include <opaque_fragment>', 'vec3 v=normalize(cameraPosition-vP);float f=pow(1.-abs(dot(v,normalize(vN))),4.);float st=smoothstep(.0,.25,fract((vP.x+vP.y*.55+vP.z)*.33))*smoothstep(.55,.3,fract((vP.x+vP.y*.55+vP.z)*.33));gl_FragColor=vec4((uDay*.9+uLamp*.35)*vec3(.9,1.,.98),.035+f*.34+st*.018);'); };
-  W.glassMat = gm; for (const [k, a, y, b, c, d] of m.glass) { const g = k === 'n' ? new T.PlaneGeometry(c - a, d - y) : new T.PlaneGeometry(c - a, d - y).rotateY(Math.PI / 2), s = new T.Mesh(g, gm); k === 'n' ? s.position.set((a + c) / 2, (y + d) / 2, b) : s.position.set(b, (y + d) / 2, (a + c) / 2); s.renderOrder = 5; L.group.add(s); }
+  W.glassMat = gm; const pn = m.glass.map(([k, a, y, b, c, d]) => { const g = new T.PlaneGeometry(c - a, d - y); return k === 'n' ? g.translate((a + c) / 2, (y + d) / 2, b) : g.rotateY(Math.PI / 2).translate(b, (y + d) / 2, (a + c) / 2); }); if (pn.length) { const s = new T.Mesh(cat(pn), gm); s.renderOrder = 5; L.group.add(s); }
   return L;
 }
 export function use(id) { const L = LV[id]; for (const k in LV) LV[k].group.visible = k == id; Object.assign(W, { level: id, group: L.group, col: L.col, cir: L.cir, seats: L.seats, cam: L.cam, floors: L.floors, mats: L.mats }); G.uLM.value = L.lm; G.uLM2.value = L.lm2; G.uLMR.value.set(L.lmr[0], L.lmr[1]); PR = L.pr; return L; }

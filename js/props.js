@@ -23,6 +23,14 @@ const canvas = (w, h) => { const c = document.createElement('canvas'); c.width =
 export const kerupukGeo = (() => { // curled cracker: thin wavy ring stack
   const g = new T.TorusKnotGeometry(.025, .0072, 110, 6, 3, 7); g.scale(1.05, 1.05, .42); return g; })();
 export function tween(d, f, end) { let t = 0; const o = { u: dt => { t = Math.min(1, t + dt / d); const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; f(e, t); if (t >= 1) { o.dead = true; end && end(); } } }; anim.push(o); return o; }
+// parts of one object that share a material and never move on their own: one draw instead of many
+export function weld(g, keep = new Set()) {
+  for (const c of [...g.children]) if (c.isGroup) weld(c, keep);
+  const by = new Map(); for (const c of g.children) if (c.isMesh && !c.isInstancedMesh && c.visible && !keep.has(c) && !c.children.length && !Object.keys(c.userData).length && c.geometry.index) { const k = [c.material.id, c.renderOrder, c.layers.mask, Object.keys(c.geometry.attributes).sort()].join(); by.has(k) ? by.get(k).push(c) : by.set(k, [c]); }
+  for (const L of by.values()) { if (L.length < 2) continue; const q = new T.BufferGeometry(), gs = L.map(c => { c.updateMatrix(); return c.geometry.clone().applyMatrix4(c.matrix); }), n = gs.reduce((s, x) => s + x.attributes.position.count, 0), ix = [];
+    for (const k in gs[0].attributes) { const w = gs[0].attributes[k].itemSize, o = new Float32Array(n * w); let i = 0; for (const x of gs) { o.set(x.attributes[k].array, i); i += x.attributes[k].array.length; } q.setAttribute(k, new T.BufferAttribute(o, w)); }
+    let v = 0; for (const x of gs) { for (const j of x.index.array) ix.push(j + v); v += x.attributes.position.count; } q.setIndex(ix); const s = new T.Mesh(q, L[0].material); s.renderOrder = L[0].renderOrder; s.layers.mask = L[0].layers.mask; for (const c of L) g.remove(c); g.add(s); }
+}
 export function build(tx) {
   FT = tx.t_food; const F = FK, bag = F.bag, PI = Math.PI;
   const K = V(6.7, 1.1, -.6), dark = mat('#26282b', .28, .55, K), dk2 = mat('#17181a', .4, 0, K), steel = mat('#b9bdc0', .22, 1, K), white = mat('#efeee9', .35, 0, K), kr = mat('#e9bf78', .75, 0, K), red = mat('#b71f14', .32, 0, K);
@@ -32,7 +40,7 @@ export function build(tx) {
   P.freezer = door(1.115, 1.615); P.fridge = door(.07, 1.105);
   { const o = bag(), Y = PI / 2; for (const y of [.145, .475, .775]) { o.add('foodG', F.slab(.070, .64, .010, .008, .002), 'w', '#eef0ee', [.040, y, -.38]); o.add('clear', new T.BoxGeometry(.004, .060, .62), 'w', '#e6f2f4', [.0735, y + .036, -.38]); o.add('foodG', new T.BoxGeometry(.008, .008, .635), 'w', '#dfe3e2', [.0735, y + .068, -.38]); }
     const L = [[F.botol({ label: 'air', cap: '#1f78c1', h: .285, r: .0315 }), .155, -.13], [F.botol({ label: 'air', cap: '#1f78c1', h: .285, r: .0315 }), .155, -.21], [F.botol({ label: 'teh', cap: '#f4f2ea', liq: '#8a4312', h: .255, r: .031 }), .155, -.30], [F.botol({ label: 'jus', cap: '#f28a1c', liq: '#f0921e', h: .24, r: .031 }), .155, -.39], [F.susu(), .155, -.49], [F.susu(), .155, -.58], [F.saus('kecap', '#2a130a', '#c8231c', .205, .028), .485, -.13], [F.saus('saos', '#c8231c', '#4f9a3d', .205, .028), .485, -.205], [F.saus('saos', '#c8231c', '#4f9a3d', .185, .027), .485, -.28], [F.toples({ r: .031, h: .085, isi: 'sambal', label: null, lid: '#d9b13a' }), .485, -.37], [F.toples({ r: .031, h: .085, isi: 'krim', label: null, lid: '#2f6fae' }), .485, -.45], [F.botol({ label: 'teh', cap: '#f4f2ea', liq: '#8a4312', h: .20, r: .029 }), .485, -.57], [F.yog(), .785, -.12], [F.yog(), .785, -.205], [F.yog(), .785, -.29], [F.toples({ r: .030, h: .078, isi: 'goreng', label: null, lid: '#3f6b35' }), .785, -.39], [F.saus('saos', '#e9d9a4', '#c8231c', .16, .025), .785, -.47], [F.saus('kecap', '#2a130a', '#c8231c', .16, .025), .785, -.54]];
-    L.forEach(([p, y, z], i) => o.put(p, [.041, y, z], [0, Y + ((i * 7) % 5 - 2) * .09, 0])); P.fridge.add(model(o, K)); }
+    L.forEach(([p, y, z], i) => o.put(p, [.041, y, z], [0, Y + ((i * 7) % 5 - 2) * .09, 0])); P.fridge.add(P.fridgeIn = model(o, K)); }
   const st = (x, y, z, w, h, c, ln) => { const [q, t] = canvas(96, 128); q.fillStyle = c; q.fillRect(0, 0, 96, 128); q.fillStyle = '#333'; q.font = '700 14px "Plus Jakarta Sans",sans-serif'; ln.forEach((l, i) => q.fillText(l, 8, 24 + i * 20)); const s = new T.Mesh(new T.PlaneGeometry(w, h), mat('#fff', .7, 0, K, { map: t })); s.rotation.y = -Math.PI / 2; s.position.set(x, y, z); P.freezer.add(s); };
   st(-.0665, 1.47, -.50, .10, .13, '#f6e27a', ['Kasih nama', 'ya, biar', 'ndak ketuker', '', '- Ujang']); st(-.0665, 1.50, -.24, .07, .07, '#3fae5a', ['tutup', 'rapat ya', 'pintunya']); st(-.0665, 1.40, -.24, .07, .07, '#fff', ['yoghurt', 'punya', 'Nadine ya', ':)']);
   // microwave door
@@ -102,11 +110,12 @@ export function build(tx) {
   // dust in the window light
   { const n = 260, gg = new T.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([-6 + Math.random() * 14, .3 + Math.random() * 2.3, -7 + Math.random() * 6], i * 3); gg.setAttribute('position', new T.BufferAttribute(p, 3)); P.dust = new T.Points(gg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: G.uTime, d: G.uDay, h: G.uRes }, vertexShader: 'uniform float t;uniform vec2 h;varying float a;void main(){vec3 q=position;q.x+=sin(t*.11+q.z*3.)*.3;q.y+=sin(t*.17+q.x*2.)*.15;q.z+=cos(t*.09+q.y*4.)*.3;a=(.5+.5*sin(t*.7+position.x*40.))*smoothstep(-1.,-6.5,q.z);vec4 p=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(4.,.0035*h.y/max(.2,-p.z));}', fragmentShader: 'varying float a;uniform vec3 d;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(d*vec3(1.,.95,.85)*.5*a*smoothstep(1.,.2,r),1.);}' })); P.dust.frustumCulled = false; root.add(P.dust); }
   DYN.push([P.mug, KM], [P.bento, KB], [P.gift, KG], [P.aqua, KG]);
+  { const kp = new Set(Object.values(P).flat(2)); for (const g of [P.mw, P.oven, P.freezer, P.fridge, P.kettle, ...P.gd]) weld(g, kp); }
   P.cast = []; for (const g of [P.kettle, P.mug, P.spoon, P.bento, P.jar, P.coinbox, P.bread, P.old, P.gift, P.desk]) g.traverse(m => { if (m.isMesh && !m.material.transparent && !m.userData.noCast) { m.layers.enable(1); P.cast.push(m); } });
   relight(); return root;
 }
 export function update(dt, t, near) {
-  relit(dt);
+  relit(dt); P.fridgeIn.visible = Math.abs(P.fridge.rotation.y) > .004; P.mwGlow.visible = P.mwGlow.material.opacity > .004; P.ovenGlow.visible = P.ovenGlow.material.opacity > .004; // nothing to draw behind a closed door
   for (let i = anim.length; i--;) { anim[i].u(dt); if (anim[i].dead) anim.splice(i, 1); }
   for (const g of P.gold) if (g.visible) { g.rotation.y = t * 1.6 + g.userData.i; g.position.y = g.userData.y + Math.sin(t * 2 + g.userData.i) * .025; }
   for (const d of P.gd) { const w = near(d.position.x, 4.56) < 2.3 ? 1 : 0; const o = d.userData; if (w && o.a < .02 && !o.b) { o.b = 1; P.onDoor && P.onDoor(); } if (!w && o.a < .02) o.b = 0; o.a += (w - o.a) * (1 - Math.exp(-dt * 3.2)); d.rotation.y = -o.s * o.a * 1.5; }

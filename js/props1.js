@@ -1,6 +1,6 @@
 // Ground-floor things that move: access gates, lift and sliding doors, LED clock, takeaway items, flag.
 import * as T from 'three';
-import { mat, P, kerupukGeo } from './props.js';
+import { mat, P, kerupukGeo, weld } from './props.js';
 import { G } from './shade.js';
 export const root1 = new T.Group(), P1 = { lanes: [-9.975, -8.825, -7.675], open: [0, 0, 0], want: [0, 0, 0] };
 const V = (x, y, z) => new T.Vector3(x, y, z), GX = -9.6;
@@ -33,6 +33,7 @@ export function build1(L) {
   { const g = new T.PlaneGeometry(1.8, 1.2, 24, 8); g.translate(.9, 0, 0); P1.flag = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uTime: G.uTime, uDay: G.uDay, uLamp: G.uLamp }, vertexShader: 'uniform float uTime;varying vec2 u;varying float s;void main(){u=uv;vec3 p=position;float a=p.x*3.6-uTime*4.2+p.y*.8;p.z+=sin(a)*.13*p.x;p.y-=.05*p.x*p.x*.3;s=cos(a)*.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 u;varying float s;uniform vec3 uDay,uLamp;void main(){vec3 c=u.y>.5?vec3(.62,.012,.02):vec3(.86,.85,.82);gl_FragColor=vec4(c*(uDay*(2.5+s*1.1)+uLamp*.08),1.);}' })); P1.flag.position.set(.05, 8.0, 20.9); root1.add(P1.flag); }
   // four more golden crackers
   P1.gold = [[-6.45, .86, -6.0], [20.7, 1.12, 25.85], [-1.0, .62, 34.6], [-16.95, .62, -8.3]].map((p, i) => { const g = new T.Group(), k = new T.Mesh(kerupukGeo, P.gm); k.scale.setScalar(1.5); g.add(k); g.position.set(...p); g.userData.i = 8 + i; root1.add(g); P.gold.push(g); return g; });
+  { const kp = new Set(Object.values(P1).flat(2)); for (const g of [...P1.flap.flat(), ...P1.ent, ...P1.shop]) weld(g, kp); }
   return P1;
 }
 const near = (all, x, z) => { let m = 99; for (const [a] of all) m = Math.min(m, Math.hypot(a.pos.x - x, a.pos.z - z)); return m; };
