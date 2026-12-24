@@ -42,7 +42,7 @@ export class Actor {
       const face = m.morph && m.morph.blink; if (face) { g.morphTargetsRelative = true; g.morphAttributes.position = MO.map(k => { const [a, d] = m.morph[k], ii = arr(Uint16Array, a), dd = arr(Int16Array, d), o = new Float32Array(n * 3); ii.forEach((v, i) => { for (let c = 0; c < 3; c++) o[v * 3 + c] = dd[i * 3 + c] / 30000; }); return new T.BufferAttribute(o, 3); }); }
       const mat = charMat(m.k, tx, this.cube, opt), s = new T.SkinnedMesh(g, mat); s.k = m.k; s.face = face;
       s.geos = [g, ...(m.lod || []).map(l => { const q = new T.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); if (face) { q.morphTargetsRelative = true; q.morphAttributes = g.morphAttributes; } q.setIndex(new T.BufferAttribute(arr(Uint16Array, l).slice(), 1)); return q; })];
-      s.bind(sk, new T.Matrix4()); s.frustumCulled = false; if (face) s.morphTargetInfluences = [0, 0, 0, 0, 0]; if (m.k === 'lens') s.renderOrder = 4; else if (m.k !== 'hair') s.layers.enable(1); this.root.add(s); return s;
+      s.bind(sk, new T.Matrix4()); s.frustumCulled = false; if (face) s.morphTargetInfluences = [0, 0, 0, 0, 0]; if (m.k === 'lens') s.renderOrder = 4; else if (m.k !== 'hair') s.layers.enable(1); if (m.k !== 'lens') s.layers.enable(2); this.root.add(s); return s;
     });
     this.fx = {}; for (const s of ['L', 'R']) { // finger flexion axes in rest space
       const h = J[IX['hand' + s]], d = J[IX['f2a' + s]].clone().sub(h).normalize(), e = J[IX['f1a' + s]].clone().sub(J[IX['f4a' + s]]), n = V().crossVectors(d, e).normalize(); if (n.y > 0) n.negate();

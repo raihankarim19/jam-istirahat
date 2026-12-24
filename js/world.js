@@ -25,7 +25,8 @@ export function build(p, tx, id = 5, o = {}) {
         if (e.col) { const f = mt.onBeforeCompile, tt = !!e.t; mt.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCol;varying vec4 vC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aCol;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vC.rgb*vC.rgb;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vC.a>.499?(vC.a-.5)/.49:vC.a/.49;').replace('clamp(roughness*nPk.z*2.,.03,1.)', 'clamp((vC.a>.499?(vC.a-.5)/.49:vC.a/.49)*nPk.z*2.,.03,1.)').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=step(.4995,vC.a);'); }; const k = mt.customProgramCacheKey(); mt.customProgramCacheKey = () => k + 'c' + (e.g === 'clear' ? 'g' : ''); if (e.g === 'clear') glassy(mt); }
       }
     }
-    const s = new T.Mesh(g, mats[key]); if (e.g === 'clear') s.renderOrder = 3; s.matrixAutoUpdate = false; s.name = e.g; s.zone = e.z; if (FL.includes(e.g)) L.floors.push(s); L.group.add(s);
+    const s = new T.Mesh(g, mats[key]); s.renderOrder = e.g === 'clear' ? 3 : FL.includes(e.g) ? 2 : /^(wall|ceil|fac|pave|asph|grass|blok|stonew|lobby)/.test(e.g) ? 1 : 0; // big surfaces last: whatever stands in front hides them for free
+    if (e.g !== 'food' && e.g !== 'clear') s.layers.enable(2); s.matrixAutoUpdate = false; s.name = e.g; s.zone = e.z; if (FL.includes(e.g)) L.floors.push(s); L.group.add(s);
   }
   L.mats = mats;
   const gm = W.glassMat || new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, color: '#cfe4e2' });
@@ -52,5 +53,6 @@ export function trees(list, tex) {
   geo.setAttribute('aT', new T.InstancedBufferAttribute(c, 4)); geo.setAttribute('aH', new T.InstancedBufferAttribute(h, 1)); m.frustumCulled = false;
   m.material = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...G, t: { value: tex } }, vertexShader: 'attribute vec4 aT;attribute float aH;varying vec2 u;varying vec3 n,w;varying float d,h;uniform float uTime;void main(){u=uv;h=aH;vec4 p=instanceMatrix*vec4(position,1.);vec3 r=(p.xyz-aT.xyz)/aT.w;n=normalize(r*vec3(1.,1.35,1.));d=length(r);p.xyz+=vec3(sin(uTime*1.3+p.x+p.y),0.,cos(uTime*1.1+p.z))*.02*d*min(1.,aT.w);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: '#define saturate(a) clamp(a,0.,1.)\nvarying vec2 u;varying vec3 n,w;varying float d,h;uniform vec3 uDay,uLamp;uniform sampler2D t;' + sunGLSL + `void main(){vec4 c=texture2D(t,u);if(c.a<.42)discard;vec3 k=c.rgb;float kd=floor(h),r=fract(h)/.9;{float g=dot(k,vec3(.33));k=mix(vec3(g),k,.80)*1.75;}k*=mix(vec3(.62,.70,.60),vec3(1.02,.96,.74),r);if(kd>3.5&&kd<4.5&&r>.55+.35*(1.-smoothstep(-.6,.9,(w.y-(1.05-.4))/.95)))k=vec3(.34,.055,.035)*dot(k,vec3(.5,.7,.3))*4.4;else if(kd>1.5&&kd<3.5&&r>.45){float l=dot(k,vec3(.5,.7,.3))*3.4;k=(kd<2.5?vec3(.72,.05,.05):vec3(.85,.50,.03))*l;}
 vec3 N=normalize(n);float s=dot(N,uSunD),o=smoothstep(.30,1.0,d),v=sunVis(w,N*12.);vec3 l=sunC(w)*v*(max(0.,s)*.75+.28*vec3(1.,1.,.55))*(.35+.65*o)+uDay*vec3(.52,.60,.68)*(.22+.78*o)*(.62+.38*N.y)+uLamp*.05;gl_FragColor=vec4(k*l,1.);}` });
+  m.renderOrder = 6; m.layers.enable(2);
   return m;
 }

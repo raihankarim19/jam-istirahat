@@ -25,7 +25,7 @@ export const sunGLSL = `
 uniform highp sampler2DShadow uSnT,uSdT;uniform mat4 uSnM,uSdM;uniform vec3 uSunD,uSunC;uniform vec2 uSnP;uniform float uSdP,uOs;
 vec3 sunC(vec3 p){return uSunC*(uOs<1.?mix(1.,uOs,smoothstep(5.6,6.8,p.z)):1.);}
 float sunVis(vec3 p,vec3 n){if(uSunC.r<.001)return 0.;vec3 c=(uSnM*vec4(p+n*.014,1.)).xyz*.5+.5;if(c.x<=0.||c.y<=0.||c.x>=1.||c.y>=1.||c.z>=1.)return 0.;vec2 e=uSnP*1.25;
- float s=texture(uSnT,c)*2.;s+=texture(uSnT,c+vec3(e.x,0.,0.));s+=texture(uSnT,c-vec3(e.x,0.,0.));s+=texture(uSnT,c+vec3(0.,e.y,0.));s+=texture(uSnT,c-vec3(0.,e.y,0.));s+=texture(uSnT,c+vec3(e,0.));s+=texture(uSnT,c-vec3(e,0.));s+=texture(uSnT,c+vec3(e.x,-e.y,0.));s+=texture(uSnT,c+vec3(-e.x,e.y,0.));s*=.1;
+ float s=texture(uSnT,c+vec3(e,0.));s+=texture(uSnT,c-vec3(e,0.));s+=texture(uSnT,c+vec3(e.x,-e.y,0.));s+=texture(uSnT,c+vec3(-e.x,e.y,0.));if(s<.002)return 0.;if(s<3.998){s+=texture(uSnT,c)*2.;s+=texture(uSnT,c+vec3(e.x,0.,0.));s+=texture(uSnT,c-vec3(e.x,0.,0.));s+=texture(uSnT,c+vec3(0.,e.y,0.));s+=texture(uSnT,c-vec3(0.,e.y,0.));s*=.1;}else s=1.;
  if(uSdP>0.&&s>.004){vec3 d=(uSdM*vec4(p+n*.02+uSunD*.012,1.)).xyz*.5+.5;if(d.x>0.&&d.y>0.&&d.x<1.&&d.y<1.&&d.z<1.){vec2 r=vec2(uSdP,uSdP*.4);float k=texture(uSdT,d)*2.;k+=texture(uSdT,d+vec3(r.x,r.y,0.));k+=texture(uSdT,d-vec3(r.x,r.y,0.));k+=texture(uSdT,d+vec3(-r.y,r.x,0.));k+=texture(uSdT,d+vec3(r.y,-r.x,0.));s*=k/6.;}}
  return s;}
 float sggx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d);}
