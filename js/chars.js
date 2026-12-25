@@ -33,7 +33,8 @@ export class Actor {
     const bones = this.bones = J.map(() => new T.Bone());
     bones.forEach((b, i) => { const p = PAR[i]; b.position.copy(J[i]); if (p >= 0) { b.position.sub(J[p]); bones[p].add(b); } });
     this.restHip = bones[0].position.clone(); this.root.add(bones[0]); this.root.updateMatrixWorld(true);
-    const inv = J.map(j => new T.Matrix4().makeTranslation(-j.x, -j.y, -j.z)), sk = this.skel = new T.Skeleton(bones, inv);
+    const inv = J.map(j => new T.Matrix4().makeTranslation(-j.x, -j.y, -j.z)), sk = this.skel = new T.Skeleton(bones, inv); { const up = sk.update, rt = this, m = new Float32Array(3); this.dirty = true; sk.update = function () { const e = rt.root.matrixWorld.elements; if (!rt.dirty && e[12] === m[0] && e[14] === m[1] && e[0] === m[2]) return; m[0] = e[12]; m[1] = e[14]; m[2] = e[0]; rt.dirty = false; up.call(this); }; } // send bones to the card once per pose, not once per pass
+   
     this.meshes = rec.meshes.filter(m => m.k !== 'lens' || opt.q > 0).map(m => {
       const g = new T.BufferGeometry(), n = m.n, pq = arr(Uint16Array, m.pos), p = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = pq[i * 3 + k] / 65535 * m.ex + m.lo[k];
@@ -117,7 +118,7 @@ export class Actor {
       if (this.handW[k] > .01) { this.ik(IX['shoulder' + k], IX['arm' + k], IX['fore' + k], IX['hand' + k], this.handP[k], this.handW[k], t5.set(sg * .6, -.8, -.35).clone()); const h = IX['hand' + k]; qb.fromArray(q, h * 4).slerp(q3.identity(), this.handW[k] * .7).toArray(q, h * 4); }
       const g = this.grip[k] = damp(this.grip[k], this.gripT[k], 9, dt), f = this.fx[k], gw = Math.max(this.handW[k] * .8, ss((g - .27) / .2)); if (gw > .02) for (let i = 0; i < 5; i++) { const gi = i === 1 && this.idx && k === 'R' ? this.idx.v : Math.max(.14, g), m = i ? [.95, 1.25, .8] : [.35, .4, .5]; 'abc'.split('').forEach((c, j) => this.setQ(IX[`f${i}${c}${k}`], f.a[i], gi * m[j], gw)); }
     }
-    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(q, i * 4);
+    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(q, i * 4); this.dirty = true;
     // face
     const tt = this.t; this.nb -= dt; if (this.nb < 0) { this.blink = 1; this.nb = 1.4 + Math.random() * 3.8; } this.blink = Math.max(0, this.blink - dt * 6.5); this.smile = damp(this.smile, this.smileT, 4, dt);
     const bl = Math.max(this.nap > .5 ? 1 : 0, Math.sin(Math.min(1, this.blink) * Math.PI), cl(this.lp * .35, 0, .3)), en = Math.max(0, .55 + .45 * Math.sin(tt * 2.3) + .2 * Math.sin(tt * 1.1 + 2)), aa = tk * en * Math.max(0, .34 + .36 * Math.sin(tt * 14.3) + .22 * Math.sin(tt * 8.7 + 1)), oh = tk * en * Math.max(0, .25 * Math.sin(tt * 6.1 + 2) + .3 * Math.sin(tt * 10.9));

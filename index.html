@@ -50,6 +50,7 @@ svg{display:block}[hidden]{display:none!important}
 #way{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font-weight:800;font-size:13px;text-shadow:0 1px 5px #000;will-change:transform}#way i{display:block;width:16px;height:16px;margin:0 auto 3px;background:var(--kr);transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 3px rgba(9,33,27,.6)}
 #toasts{position:absolute;left:12px;top:112px;display:grid;gap:8px;justify-items:start;pointer-events:none;max-width:min(66vw,330px)}.ts{background:rgba(9,33,27,.88);border-radius:12px;padding:8px 13px;font-weight:700;font-size:15px;animation:ti .3s}.ts b{color:var(--kr)}@keyframes ti{from{transform:translateX(-24px);opacity:0}}
 .nokey kbd{display:none}
+.lite #mis,.lite #dbx,.lite #mbx{-webkit-backdrop-filter:none;backdrop-filter:none}.lite #mis{background:rgba(9,24,20,.72)}.lite #dbx,.lite #mbx{background:rgba(9,26,22,.93)}
 @media(min-width:800px){#mis{left:22px;top:20px}#map{right:22px;top:20px;width:132px;height:132px}#clk{right:22px;top:158px;width:132px}#toasts{left:22px;top:126px}}
 </style>
 <div id="hud" hidden><div id="look"></div><div id="joy"><div id="jb"><div id="jk"></div></div></div><button id="mis"><b id="mt"></b><span id="ms"></span></button><button id="map" aria-label="Buka HP dan peta"><canvas id="mc" width="208" height="208"></canvas></button><div id="clk">12.00</div><div id="toasts" aria-live="polite"></div><div id="way" hidden><i></i><span id="wd"></span></div><div id="prm" hidden><kbd>E</kbd><span id="pl"></span></div>

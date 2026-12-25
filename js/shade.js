@@ -8,7 +8,7 @@ export const G = {
   uRefl: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uReflOn: { value: 0 }, uReflM: { value: new T.Matrix4() },
   uBoxMin: { value: new T.Vector3(-7.5, 0, -7.2) }, uBoxMax: { value: new T.Vector3(8.6, 2.85, 4.5) }, uBoxPos: { value: new T.Vector3(0.6, 1.5, -1.6) },
   uEnvK: { value: 1 }, uTime: { value: 0 },
-  uShT: { value: null }, uShM: { value: new T.Matrix4() }, uKey: { value: new T.Vector3(.34, .86, .38).normalize() }, uShOn: { value: 0 }, uShK: { value: new T.Vector3(.55, 0, .16) }, uSunB: { value: 1 },
+  uShT: { value: null }, uShM: { value: new T.Matrix4() }, uKey: { value: new T.Vector3(.34, .86, .38).normalize() }, uShOn: { value: 0 }, uCut: { value: .05 }, uLow: { value: 0 }, uShK: { value: new T.Vector3(.55, 0, .16) }, uSunB: { value: 1 },
   uSunD: { value: new T.Vector3(-.4, .39, -.83).normalize() }, uSunC: { value: new T.Color(0, 0, 0) }, uSnT: { value: null }, uSnM: { value: new T.Matrix4() }, uSnP: { value: new T.Vector2(.0003, .001) }, uSdT: { value: null }, uSdM: { value: new T.Matrix4() }, uSdP: { value: 0 }, uOs: { value: 1 }, uFill: { value: new T.Vector4(0, 1, 0, 0) }
 };
 // one directional shadow map that follows the camera; only people cast into it
@@ -22,11 +22,11 @@ float shadowAt(vec3 p,vec3 n,float rad){if(uShOn<.5)return 1.;vec4 q=uShM*vec4(p
 `;
 // real sunlight: one sharp map of the building, one of the people walking through the beam
 export const sunGLSL = `
-uniform highp sampler2DShadow uSnT,uSdT;uniform mat4 uSnM,uSdM;uniform vec3 uSunD,uSunC;uniform vec2 uSnP;uniform float uSdP,uOs;
+uniform highp sampler2DShadow uSnT,uSdT;uniform mat4 uSnM,uSdM;uniform vec3 uSunD,uSunC;uniform vec2 uSnP;uniform float uSdP,uOs,uLow,uCut;
 vec3 sunC(vec3 p){return uSunC*(uOs<1.?mix(1.,uOs,smoothstep(5.6,6.8,p.z)):1.);}
 float sunVis(vec3 p,vec3 n){if(uSunC.r<.001)return 0.;vec3 c=(uSnM*vec4(p+n*.014,1.)).xyz*.5+.5;if(c.x<=0.||c.y<=0.||c.x>=1.||c.y>=1.||c.z>=1.)return 0.;vec2 e=uSnP*1.25;
- float s=texture(uSnT,c+vec3(e,0.));s+=texture(uSnT,c-vec3(e,0.));s+=texture(uSnT,c+vec3(e.x,-e.y,0.));s+=texture(uSnT,c+vec3(-e.x,e.y,0.));if(s<.002)return 0.;if(s<3.998){s+=texture(uSnT,c)*2.;s+=texture(uSnT,c+vec3(e.x,0.,0.));s+=texture(uSnT,c-vec3(e.x,0.,0.));s+=texture(uSnT,c+vec3(0.,e.y,0.));s+=texture(uSnT,c-vec3(0.,e.y,0.));s*=.1;}else s=1.;
- if(uSdP>0.&&s>.004){vec3 d=(uSdM*vec4(p+n*.02+uSunD*.012,1.)).xyz*.5+.5;if(d.x>0.&&d.y>0.&&d.x<1.&&d.y<1.&&d.z<1.){vec2 r=vec2(uSdP,uSdP*.4);float k=texture(uSdT,d)*2.;k+=texture(uSdT,d+vec3(r.x,r.y,0.));k+=texture(uSdT,d-vec3(r.x,r.y,0.));k+=texture(uSdT,d+vec3(-r.y,r.x,0.));k+=texture(uSdT,d+vec3(r.y,-r.x,0.));s*=k/6.;}}
+ float s=texture(uSnT,c+vec3(e,0.));s+=texture(uSnT,c-vec3(e,0.));s+=texture(uSnT,c+vec3(e.x,-e.y,0.));s+=texture(uSnT,c+vec3(-e.x,e.y,0.));if(s<.002)return 0.;if(uLow>.5)s*=.25;else if(s<3.998){s+=texture(uSnT,c)*2.;s+=texture(uSnT,c+vec3(e.x,0.,0.));s+=texture(uSnT,c-vec3(e.x,0.,0.));s+=texture(uSnT,c+vec3(0.,e.y,0.));s+=texture(uSnT,c-vec3(0.,e.y,0.));s*=.1;}else s=1.;
+ if(uSdP>0.&&s>.004){vec3 d=(uSdM*vec4(p+n*.02+uSunD*.012,1.)).xyz*.5+.5;if(d.x>0.&&d.y>0.&&d.x<1.&&d.y<1.&&d.z<1.){if(uLow>.5)return s*texture(uSdT,d);vec2 r=vec2(uSdP,uSdP*.4);float k=texture(uSdT,d)*2.;k+=texture(uSdT,d+vec3(r.x,r.y,0.));k+=texture(uSdT,d-vec3(r.x,r.y,0.));k+=texture(uSdT,d+vec3(-r.y,r.x,0.));k+=texture(uSdT,d+vec3(r.y,-r.x,0.));s*=k/6.;}}
  return s;}
 float sggx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d);}
 vec3 sunSpec(vec3 n,vec3 v,float nl,float ro,vec3 f0){vec3 h=normalize(uSunD+v);float a=max(ro*ro,.012),nh=saturate(dot(n,h)),vh=saturate(dot(v,h)),nv=max(dot(n,v),.06);float vis=.5/mix(2.*nl*nv,nl+nv,a);return (f0+(1.-f0)*pow(1.-vh,5.))*min(sggx(nh,a)*vis*nl,7.)*3.14159;}
@@ -89,7 +89,7 @@ vec3 ambCube(vec3 n){vec3 q=n*n;return q.x*(n.x>0.?uCube[0]:uCube[1])+q.y*(n.y>0
       .replace('#include <map_fragment>', '#include <map_fragment>' + (o.char ? `
 ${o.batik ? 'if(vPat.z>.5)diffuseColor.rgb*=texture2D(uBat,vPat.xy).rgb*1.12;' : 'diffuseColor.rgb*=mix(vec3(1.),uTint,step(.5,vPat.z));'}` : ''))
       .replace('#include <roughnessmap_fragment>', o.char ? 'float roughnessFactor=vR;' : '#include <roughnessmap_fragment>')
-      .replace('#include <alphatest_fragment>', o.a2c ? 'diffuseColor.a=clamp(diffuseColor.a*1.35,0.,1.);if(diffuseColor.a<.06)discard;' : '#include <alphatest_fragment>')
+      .replace('#include <alphatest_fragment>', o.a2c ? 'diffuseColor.a=clamp(diffuseColor.a*1.35,0.,1.);if(diffuseColor.a<uCut)discard;' : '#include <alphatest_fragment>')
       .replace('#include <opaque_fragment>', o.a2c ? 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);' : '#include <opaque_fragment>')
       .replace('#include <lights_fragment_maps>', `
 vec3 wn=inverseTransformDirection(normal,viewMatrix);vec3 irr=ambCube(wn);
@@ -123,7 +123,7 @@ vec3 strand(vec3 n,vec3 l,vec3 v,float t){vec3 T=normalize(vec3(n.x*.12,-1.,n.z*
       .replace('#include <map_fragment>', skinny ? 'vec4 tc=texture2D(map,vMapUv);gSkin=clamp(tc.a*2.-1.,0.,1.);diffuseColor.rgb*=tc.rgb;' : hair ? 'vec4 tc=texture2D(map,vMapUv);diffuseColor*=tc;gSkin=0.;' : 'gSkin=0.;\n#include <map_fragment>')
       .replace('#include <roughnessmap_fragment>', nm ? 'gN=texture2D(normalMap,vNormalMapUv).xyz;float roughnessFactor=clamp(gN.z,.05,1.);' : 'float roughnessFactor=roughness;')
       .replace('#include <normal_fragment_maps>', nm ? `vec3 gNg=normal;vec2 xy=(gN.xy*2.-1.)*normalScale;${det ? 'float eyeM=step(roughnessFactor,.13);vec2 dt=mix(texture2D(uWeave,vNormalMapUv*' + (kind === 'body' ? '46.' : '34.') + ').xy,texture2D(uPore,vNormalMapUv*' + (kind === 'body' ? '20.' : '17.') + ').xy,gSkin)*2.-1.;float dv=length(vViewPosition);xy+=dt*(1.-eyeM)*mix(.42,.30,gSkin)*smoothstep(3.2,.7,dv);' : ''}vec3 mapN=normalize(vec3(xy,sqrt(max(.02,1.-dot(xy,xy)))));normal=normalize(tbn*mapN);` : 'vec3 gNg=normal;')
-      .replace('#include <alphatest_fragment>', a2c ? 'diffuseColor.a=clamp((diffuseColor.a-.30)/max(fwidth(diffuseColor.a),.0001)*.6+.5,0.,1.);if(diffuseColor.a<.05)discard;' : '#include <alphatest_fragment>')
+      .replace('#include <alphatest_fragment>', a2c ? 'diffuseColor.a=clamp((diffuseColor.a-.30)/max(fwidth(diffuseColor.a),.0001)*.6+.5,0.,1.);if(diffuseColor.a<uCut)discard;' : '#include <alphatest_fragment>')
       .replace('#include <opaque_fragment>', lens ? 'float fr=pow(1.-abs(dot(normal,geometryViewDir)),3.);gl_FragColor=vec4(reflectedLight.indirectSpecular*(.7+fr*3.)+reflectedLight.directSpecular,.05+.25*fr);' : 'gl_FragColor=vec4(outgoingLight,' + (hair ? 'diffuseColor.a' : '1.') + ');')
       .replace('#include <lights_fragment_maps>', `
 vec3 wn=inverseTransformDirection(normal,viewMatrix),wg=inverseTransformDirection(gNg,viewMatrix),wv=inverseTransformDirection(geometryViewDir,viewMatrix);
