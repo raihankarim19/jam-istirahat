@@ -11,7 +11,9 @@ let SP2 = null, S2 = null; // second sprite and lobby music arrive with the grou
 export async function extra() { if (files.x) return; files.x = 1; const [a, j] = await Promise.all([bytes('sfx1'), json('sfx1_i')]); files.sfx1 = a; SP2 = { ...SP2, ...j }; if (C) await late(); bekal(['m_lobi']); }
 // a third set for the livelier scenes; each entry carries its own buffer
 export async function seru() { if (files.y) return; files.y = 1; try { const [a, j] = await Promise.all([bytes('sfx2'), json('sfx2_i')]); const pasang = async () => { const b = await dec(a); SP2 = SP2 || {}; for (const k in j) SP2[k] = [...j[k], b]; }; if (C) await pasang(); else files.z = pasang; } catch { files.y = 0; } }
-async function late() { if (files.z) { const f = files.z; files.z = null; await f(); } if (files.sfx1 && !S2) { const b = files.sfx1; files.sfx1 = null; S2 = await dec(b); } }
+// sounds for the grounds: ball, hoop, shuttle, pond, birds
+export async function olahraga() { if (files.o) return files.o; return files.o = (async () => { try { const [a, j] = await Promise.all([bytes('sfx3'), json('sfx3_i')]); const pasang = async () => { const b = await dec(a); SP2 = SP2 || {}; for (const k in j) SP2[k] = [...j[k], b]; }; if (C) await pasang(); else files.zo = pasang; } catch { files.o = null; } })(); }
+async function late() { if (files.zo) { const f = files.zo; files.zo = null; await f(); } if (files.z) { const f = files.z; files.z = null; await f(); } if (files.sfx1 && !S2) { const b = files.sfx1; files.sfx1 = null; S2 = await dec(b); } }
 // music is unpacked when it is wanted, at 32 kHz, and only the last two pieces stay in memory
 let OC = null; const lagu = n => M[n] || (M[n] = (async () => { const b = await (files[n] || (files[n] = bytes(n))); OC = OC || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 8, 32000); const r = await OC.decodeAudioData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); M[n].b = r; for (const k in M) if (k !== n && k !== curN && Object.keys(M).length > 2) delete M[k]; return r; })());
 export function amb(o) { if (!C) return; for (const k in o) { if (o[k] > .01) loop(k, k, o[k]); else stop(k, .5); } }
@@ -56,3 +58,17 @@ let gm = null; export function murmur(k, a, pos) { if (kini) return; gm = gm || 
 export function murmurKata(L, k) { speak(k, L[Math.random() * L.length | 0], null, { v: .8, lepas: 1 }); }
 export const step = (srf, run) => play(srf + (Math.random() * 4 | 0), { v: run ? .75 : .42, rate: .92 + Math.random() * .18 });
 export const hidden = h => { if (C) h ? C.suspend() : C.resume(); };
+// the scooter: engine note built from a few oscillators, so it follows the throttle; a small double horn
+let EM = null;
+export function mesin(v, gas = 0) {
+  if (!C || !sg) return; const t = C.currentTime; if (v === null) { if (!EM) return; const e = EM; EM = null; e.g.gain.setTargetAtTime(0, t, .18); e.w.gain.setTargetAtTime(0, t, .1); setTimeout(() => { for (const o of e.L) try { o.stop(); } catch { } }, 1200); return; }
+  if (!EM) {
+    const g = C.createGain(), a = C.createOscillator(), b = C.createOscillator(), n = C.createBufferSource(), nb = C.createBuffer(1, C.sampleRate, C.sampleRate), d = nb.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .86 + (Math.random() * 2 - 1) * .14; d[i] = l * 3; } n.buffer = nb; n.loop = true; a.type = 'sawtooth'; b.type = 'square';
+    const am = C.createGain(), bm = C.createGain(), nm = C.createGain(), p1 = C.createBiquadFilter(), p2 = C.createBiquadFilter(), lp = C.createBiquadFilter(), w = C.createGain(), wf = C.createBiquadFilter(); am.gain.value = .5; bm.gain.value = .22; nm.gain.value = .16; p1.type = p2.type = 'peaking'; p1.frequency.value = 135; p1.Q.value = 1.3; p1.gain.value = 11; p2.frequency.value = 410; p2.Q.value = 1.1; p2.gain.value = 7; lp.type = 'lowpass'; lp.frequency.value = 700; wf.type = 'bandpass'; wf.frequency.value = 520; wf.Q.value = .5; w.gain.value = 0; g.gain.value = 0;
+    a.connect(am); b.connect(bm); n.connect(nm); for (const x of [am, bm, nm]) x.connect(p1); p1.connect(p2); p2.connect(lp); lp.connect(g); g.connect(sg); n.connect(wf); wf.connect(w); w.connect(sg); a.start(); b.start(); n.start(); EM = { g, a, b, lp, w, r: 13, L: [a, b, n] };
+  }
+  const rp = v < .15 && gas < .05 ? 13.5 : Math.min(62, 25 + gas * 19 + v * 2.5); EM.r += (rp - EM.r) * .09; const f = EM.r * (1 + .012 * Math.sin(t * 23)); EM.a.frequency.setTargetAtTime(f, t, .03); EM.b.frequency.setTargetAtTime(f * .5, t, .03); EM.lp.frequency.setTargetAtTime(420 + EM.r * 17 + gas * 520, t, .06); EM.g.gain.setTargetAtTime(.085 + gas * .075 + (EM.r - 13) * .0008, t, .08); EM.w.gain.setTargetAtTime(Math.min(.30, v * v * .0034), t, .2);
+}
+const nada = (f, t0, d, v) => { const o = C.createOscillator(), g = C.createGain(), l = C.createBiquadFilter(); o.type = 'square'; o.frequency.value = f; l.type = 'bandpass'; l.frequency.value = f * 3.1; l.Q.value = .7; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .008); g.gain.setValueAtTime(v, t0 + d - .02); g.gain.linearRampToValueAtTime(0, t0 + d); o.connect(l); l.connect(g); g.connect(sg); g.connect(rv); o.start(t0); o.stop(t0 + d + .02); };
+export const klakson = () => { if (!C) return; const t = C.currentTime; for (const [a, d] of [[0, .09], [.14, .16]]) { nada(415, t + a, d, .20); nada(523, t + a, d, .16); } };
+export const starter = () => { if (!C) return; const t = C.currentTime; for (let i = 0; i < 7; i++) nada(74 + i * 2, t + i * .055, .038, .22); };

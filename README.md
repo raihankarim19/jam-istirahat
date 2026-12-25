@@ -1,14 +1,14 @@
 # Jam Istirahat: Pantry Lantai 5
 
-Game 3D tentang jam istirahat di kantor. Hangatkan bekal, seduh kopi, bagi kerupuk, naik turun lift, jajan di bawah, lalu ikut keributan kecil yang beda setiap hari. Semua orang di dalamnya bicara bahasa Indonesia.
+Game 3D tentang jam istirahat di kantor. Hangatkan bekal, seduh kopi, naik turun lift, muter gedung naik motor, makan soto di Empang, tanding basket sore-sore, lalu ikut keributan kecil yang beda setiap hari. Semua orang di dalamnya bicara bahasa Indonesia.
 
 **[Main sekarang](https://raihankarim19.github.io/jam-istirahat/)**. Tidak perlu memasang apa pun.
 
-![Tangkapan layar pantry, lobi, galon, dan malam zombie](img/tangkapan-layar.jpg)
+![Tangkapan layar masjid, kantin, motor, lapangan, pantry, dan malam zombie](img/tangkapan-layar.jpg)
 
 ## Isi game
 
-Ada delapan cerita. Bisa dimainkan berurutan, bisa juga langsung dipilih dari menu.
+Ada sepuluh cerita. Tidak harus runtut: tekan **Pilih episode atau game** di layar depan, lalu mulai dari mana saja.
 
 | Hari | Cerita | Yang dilakukan |
 |---|---|---|
@@ -20,10 +20,14 @@ Ada delapan cerita. Bisa dimainkan berurutan, bisa juga langsung dipilih dari me
 | Selasa malam | Lembur | Cari sumber suara, lempar kertas |
 | Rabu terakhir | Warkop Acil | Kejutan buat Pak Acil yang mau buka warung |
 | Senin berikutnya | Adu Galon | Galon habis, Nisa dan Zoel ribut, lalu angkat galon bareng |
+| Selasa berikutnya | Titip Empang | Pinjam motor, ambil soto, antar tanpa menumpahkan kuahnya |
+| Jumat sore | Tanding Sore | Basket lawan Zoel, bulu tangkis lawan Pak Hendra, yang kalah traktir |
 
-**Malam zombie di lobi.** Orang-orang yang telat makan datang ke lobi, dan satu kantor turun membantu. Senjatanya kerupuk, APAR, dan galon kosong. Tidak ada darah, cuma orang lapar.
+**Malam zombie.** Orang-orang yang telat makan menyeberang dari jalan depan, masuk lewat gerbang, lalu mendorong sampai ke lobi. Warga sebelah, penjual kantin, dan satu kantor ikut menahan. Senjatanya kerupuk, APAR, dan galon kosong. Tidak ada darah, cuma orang lapar.
 
-Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, klinik dan koperasi, halaman, minimarket, parkiran, dan Masjid Nurul Iman di sebelah kanan gedung. Di masjid bisa wudhu, di galeri bisa lihat emas batangan dari dekat.
+**Empat belas permainan** juga bisa dimainkan langsung: naik motor keliling, antar pesanan, adu basket, bulu tangkis, kasih makan ikan, adu galon, tarik tambang, makan kerupuk, bawa kelereng, lempar kertas, pesanan minum, kabel server, pandu parkir, dan pasangkan sandal.
+
+Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, klinik dan koperasi, minimarket, parkiran, Masjid Nurul Iman dua lantai, jalan keliling gedung, lapangan basket dan bulu tangkis, serta Kantin Empang dengan kolam ikannya di belakang. Di masjid bisa wudhu, di galeri bisa lihat emas batangan dari dekat, di kantin bisa pesan makan di lima warung.
 
 ## Cara main
 
@@ -33,8 +37,9 @@ Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, 
 | Lari | Dorong tuas sampai ujung | Shift |
 | Kamera | Geser jempol kanan, juga saat ngobrol | Tarik mouse |
 | Aksi | Tombol kuning | E |
+| Motor | Tuas kiri untuk gas, rem, dan belok | W, S, A, D |
 
-Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 45 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
+Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 53 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
 
 ## Isi folder
 

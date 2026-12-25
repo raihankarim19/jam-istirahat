@@ -14,6 +14,7 @@ Sebagian aset sudah diubah ukuran, warna, atau bentuknya untuk game ini.
 | Tanaman | Rico Cilliers, Poly Haven | CC0 |
 | Langit | Poly Haven | CC0 |
 | Huruf Plus Jakarta Sans, Inter, Kalam, Caveat, Patrick Hand, Anton | Pembuat masing-masing, lewat Google Fonts | [SIL OFL 1.1](https://openfontlicense.org/) |
+| Huruf Liberation Sans, untuk huruf timbul di masjid | Red Hat, Inc. dan kontributor | [SIL OFL 1.1](https://openfontlicense.org/) |
 | Gambar emoji di poster | Noto Emoji, Google | [SIL OFL 1.1](https://openfontlicense.org/) |
 | Marmer | ambientCG | CC0 |
 

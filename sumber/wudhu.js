@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { tween } from './props.js';
 import { buih } from './bantu.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, TX = x => -48.4 + Math.max(0, Math.min(8, Math.round((x + 48.4) / .97))) * .97;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, TX = x => -47.9 + Math.max(0, Math.min(7, Math.round((x + 47.9) / .97))) * .97;
 export const keran = x => TX(x);
 export const WL = { mulai: 'Bismillah.', selesai: 'Alhamdulillah. Seger banget.', hemat: 'Kerannya nggak dibiarin ngucur. Bagus, hemat air.', masuk: 'Adem. Kepala rasanya jadi enteng.', me: ['Salat dulu', 'Nanti aja'] };
 // name, what to mind, how many times, does it need running water
@@ -10,9 +10,9 @@ const LK = [['Telapak tangan', 'Sampai sela-sela jari.', 3, 1], ['Berkumur', 'Ti
 export function wudhu(g, up) {
   const { S, U, A } = g, { el, wait } = U, { spot, say } = up; let bu = null, air = null;
   return async function () {
-    const m = g.me, x = TX(m.pos.x), putri = S.char === 'nisa', z0 = 20.52, py = 20.90, k = m.h / 1.72, P = g.portrait; A.seru(); bu ||= buih(g, g.scene); if (!air) { air = new T.Mesh(new T.CylinderGeometry(.0052, .0034, 1, 10, 1, true), new T.MeshStandardMaterial({ color: '#dfeef6', roughness: .04, transparent: true, opacity: .62, depthWrite: false })); air.renderOrder = 5; g.scene.add(air); }
-    const c0 = putri ? [V(x + .66, 1.36, 20.86), V(x - .02, .80, 20.60)] : [V(x + (P ? 1.42 : 1.12), P ? 1.66 : 1.58, 20.50), V(x + .02, P ? 1.25 : 1.18, 20.78)], kaki = [V(x + (P ? 1.12 : .92), 1.36, 20.46), V(x + .02, P ? .74 : .62, 20.70)];
-    await U.fade(putri ? 'Tempat wudhu putri' : '', async () => { m.speed = 0; m.pos.set(x, 0, py); m.yaw = PI; m.leanT = .9; m.hk = 13; m.hw = 12; g.setShot(...c0, P ? (putri ? 40 : 46) : 38, { cut: 1, pf: 1, dof: .55, focus: V(x, 1.1, 20.7) }); }, 300);
+    const m = g.me, x = TX(m.pos.x), putri = S.char === 'nisa', z0 = 7.82, py = 8.20, k = m.h / 1.72, P = g.portrait; A.seru(); bu ||= buih(g, g.scene); if (!air) { air = new T.Mesh(new T.CylinderGeometry(.0052, .0034, 1, 10, 1, true), new T.MeshStandardMaterial({ color: '#dfeef6', roughness: .04, transparent: true, opacity: .62, depthWrite: false })); air.renderOrder = 5; g.scene.add(air); }
+    const c0 = putri ? [V(x + .66, 1.36, 8.16), V(x - .02, .80, 7.90)] : [V(x + (P ? 1.42 : 1.12), P ? 1.66 : 1.58, 7.80), V(x + .02, P ? 1.25 : 1.18, 8.08)], kaki = [V(x + (P ? 1.12 : .92), 1.36, 7.76), V(x + .02, P ? .74 : .62, 8.00)];
+    await U.fade(putri ? 'Tempat wudhu putri' : '', async () => { m.speed = 0; m.pos.set(x, 0, py); m.yaw = PI; m.leanT = .9; m.hk = 13; m.hw = 12; g.setShot(...c0, P ? (putri ? 40 : 46) : 38, { cut: 1, pf: 1, dof: .55, focus: V(x, 1.1, 8.0) }); }, 300);
     let ng = 0, tahan = 0, n = 0, p = 0, i = -1, boros = 0, pakai = 0, sp = 0, t = 0, tutup = 1, jalan = 1; const L = (a, b, c, d, n_) => { const v = V(a, b * k, c); if (d) v.o = { d: V(...d), n: V(...n_) }; return v; }, tp = V(0, 0, 0);
     // both hands under the tap, then wherever this step takes them; q runs 0..1 over one wash
     const pose = (i, q) => {
@@ -26,7 +26,7 @@ export function wudhu(g, up) {
       else { const g = i === 8 ? -1 : 1, v = L(g * .10, .30 + .05 * s, .36, [0, -.9, .4], [-g, -.1, 0]), w = L(g * .02, .34 - .05 * s, .36, [0, -.9, .4], [g, -.1, 0]); g > 0 ? (l = v, r = w) : (r = v, l = w); }
       m.handT.L = l; m.handT.R = r; if (l && r) tp.set(x, ((l.y + r.y) / 2), 0); m.gripT.L = m.gripT.R = i === 0 || i > 5 ? .16 : .34;
     };
-    const titik = el('div', { className: 'ttk' }, ...LK.map(() => el('i'))), btn = U.holdBtn('Tahan untuk membasuh', v => tahan = v); U.mini('Wudhu', 'Tahan tombolnya, kerannya nyala. Dilepas, kerannya mati.', titik, btn); const hit = el('span', { className: 'kali' }); titik.append(hit); let selesai; const usai = new Promise(r => selesai = r), maju = () => { i++; n = 0; p = 0; [...titik.querySelectorAll('i')].forEach((e, j) => e.className = j < i ? 'ok' : j === i ? 'on' : ''); if (i >= LK.length) { jalan = 0; selesai(); return; } const [a, b, c] = LK[i]; document.querySelector('#mbx h3').textContent = a; U.miniSub(b); btn.textContent = LK[i][3] ? 'Tahan, basuh' : 'Tahan, usap'; hit.textContent = c > 1 ? '0/' + c : ''; if (i === 8) { m.jgT = 1; g.setShot(...kaki, P ? 44 : 36, { pf: 1, dof: .4, focus: V(x, .9, 20.7), k: 2.6 }); } if (i > 0) { ng = .45; A.play('tap', { v: .35 }); } };
+    const titik = el('div', { className: 'ttk' }, ...LK.map(() => el('i'))), btn = U.holdBtn('Tahan untuk membasuh', v => tahan = v); U.mini('Wudhu', 'Tahan tombolnya, kerannya nyala. Dilepas, kerannya mati.', titik, btn); const hit = el('span', { className: 'kali' }); titik.append(hit); let selesai; const usai = new Promise(r => selesai = r), maju = () => { i++; n = 0; p = 0; [...titik.querySelectorAll('i')].forEach((e, j) => e.className = j < i ? 'ok' : j === i ? 'on' : ''); if (i >= LK.length) { jalan = 0; selesai(); return; } const [a, b, c] = LK[i]; document.querySelector('#mbx h3').textContent = a; U.miniSub(b); btn.textContent = LK[i][3] ? 'Tahan, basuh' : 'Tahan, usap'; hit.textContent = c > 1 ? '0/' + c : ''; if (i === 8) { m.jgT = 1; g.setShot(...kaki, P ? 44 : 36, { pf: 1, dof: .4, focus: V(x, .9, 8.0), k: 2.6 }); } if (i > 0) { ng = .45; A.play('tap', { v: .35 }); } };
     maju(); A.speak(S.char, WL.mulai, m, { lepas: 1 });
     g.mode = { tombol: null, langkah(dt) {
       t += dt; bu.jalan(dt); if (!jalan) { air.visible = false; if (sp) { A.stop('kr'); sp = 0; } return; } ng = Math.max(0, ng - dt); const st = LK[i], nyala = tahan && st[3]; pose(i, p); if (nyala && !sp) { A.loop('kr', 'keran', .55); sp = 1; } if (!nyala && sp) { A.stop('kr', .06); sp = 0; }
@@ -35,6 +35,6 @@ export function wudhu(g, up) {
     } }; g.cheat = () => { while (i < LK.length) maju(); }; await usai; g.cheat = null; U.miniClose(); A.stop('kr', .06); m.jgT = 0; m.leanT = 0; g.setShot(...c0, P ? 44 : 38, { pf: 1, k: 2.4 });
     // palms open, a short prayer; then a choice
     const doa = q => { for (const s of [1, -1]) { const v = V(s * .085, 1.16 * k, .27); v.o = { d: V(-s * .12, .62, .78), n: V(-s * .25, .75, -.6) }; m.handT[s > 0 ? 'L' : 'R'] = v; } }; doa(); await wait(1500); await say('me', WL.selesai); g.ach('wudhu'); if (pakai < 26 && boros < 6) await say('me', WL.hemat); m.handT.L = m.handT.R = null; const r = await say('me', 'Udah seger. Langsung ke dalam?', { ch: WL.me }); U.dlgClose(); g.mode = null; bu.o.visible = false; m.hk = m.hw = 0; air.visible = false;
-    if (r === 0) { A.stop('kr'); await U.fade('Beberapa menit kemudian', async () => { m.pos.set(-31.2, 0, 11.2); m.yaw = PI / 2; g.setShot(V(-28.4, 1.75, 12.6), V(-31.2, 1.35, 11.2), P ? 46 : 38, { cut: 1, pf: 1 }); g.stat('energi', 12); }, 1500); await say('me', WL.masuk); g.stat('gaul', 2); }
+    if (r === 0) { A.stop('kr'); await U.fade('Beberapa menit kemudian', async () => { m.pos.set(-34.2, 0, 11.9); m.yaw = PI / 2; g.setShot(V(-31.4, 1.75, 13.3), V(-34.2, 1.35, 11.9), P ? 46 : 38, { cut: 1, pf: 1 }); g.stat('energi', 12); }, 1500); await say('me', WL.masuk); g.stat('gaul', 2); }
   };
 }
