@@ -34,7 +34,7 @@ Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, 
 | Kamera | Geser jempol kanan, juga saat ngobrol | Tarik mouse |
 | Aksi | Tombol kuning | E |
 
-Game mulai setelah mengunduh sekitar 5 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 45 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
+Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 45 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
 
 ## Isi folder
 
