@@ -6,12 +6,17 @@ Sebagian aset sudah diubah ukuran, warna, atau bentuknya untuk game ini.
 |---|---|---|
 | Model manusia dan animasi | Microsoft Rocketbox, Copyright (c) Microsoft Corporation | MIT |
 | three.js r170 | Copyright 2010-2024 three.js authors | MIT |
+| Suara semua tokoh, dibuat dengan AI | Supertonic 3, Supertone Inc. | Model: [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE) |
 | Pisang, pir, stroberi | YCB Object and Model Set | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Sofa | Eric Chadwick untuk Wayfair | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Bahan daun keladi | Eric Chadwick untuk Darmstadt Graphics Group | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Tanaman | Rico Cilliers, Poly Haven | CC0 |
 | Langit | Poly Haven | CC0 |
 | Marmer | ambientCG | CC0 |
+
+## Tentang suara
+
+Semua suara di game ini suara buatan. Tidak ada yang direkam dari atau meniru orang tertentu.
 
 ## Lisensi MIT
 

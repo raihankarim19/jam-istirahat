@@ -25,6 +25,9 @@ function sample(c, t, out, w, hip, loop = true) { // accumulate a clip pose into
 }
 const norm = q => { for (let i = 0; i < NB; i++) { const o = i * 4, l = Math.hypot(q[o], q[o + 1], q[o + 2], q[o + 3]) || 1; q[o] /= l; q[o + 1] /= l; q[o + 2] /= l; q[o + 3] /= l; } };
 const TALK = ['talk1', 'talk3', 'talk2'];
+// where the fingers point and where the palm looks. x is towards the middle of the body
+const HO = { cup: [[.35, .02, .94], [.94, -.05, -.34]], tray: [[.62, .05, .78], [.05, 1, -.05]], box: [[.10, .05, .99], [.99, -.10, -.08]], wave: [[-.10, .99, .04], [.05, -.04, 1]], lipat: [[.97, .10, .18], [.16, -.12, -.98]], meja: [[.25, -.05, .97], [0, -1, -.05]], tali: [[.05, -.90, .40], [.97, .05, -.10]], suap: [[.52, .62, -.58], [.30, -.40, -.86]] }, m1 = new T.Matrix4(), m2 = new T.Matrix4(), b1 = V(), b2 = V(), b3 = V(), qh = Q(), qr = Q();
+const basis = (d, n, q, m) => { b1.copy(d).normalize(); b3.crossVectors(b1, n).normalize(); b2.crossVectors(b3, b1); return q.setFromRotationMatrix(m.makeBasis(b1, b2, b3)); };
 export class Actor {
   constructor(id, tx, opt = {}) {
     const rec = P.meta.chars.find(c => c.name === (opt.rec || id)); this.id = id; this.rec = rec; this.sex = rec.sex; this.C = clips[rec.sex]; this.S = rec.h; this.h = rec.h * (rec.sex === 'm' ? 1.82 : 1.74); this.eyeY = rec.eye;
@@ -48,12 +51,12 @@ export class Actor {
     this.fx = {}; for (const s of ['L', 'R']) { // finger flexion axes in rest space
       const h = J[IX['hand' + s]], d = J[IX['f2a' + s]].clone().sub(h).normalize(), e = J[IX['f1a' + s]].clone().sub(J[IX['f4a' + s]]), n = V().crossVectors(d, e).normalize(); if (n.y > 0) n.negate();
       const f = { n, d, a: [] }; for (let i = 1; i < 5; i++) { const a = J[IX[`f${i}c${s}`]].clone().sub(J[IX[`f${i}a${s}`]]).normalize(); f.a[i] = V().crossVectors(a, n).normalize(); }
-      const td = J[IX['f0c' + s]].clone().sub(J[IX['f0a' + s]]).normalize(); f.a[0] = V().crossVectors(td, J[IX['f2a' + s]].clone().addScaledVector(n, .05).sub(J[IX['f0a' + s]]).normalize()).normalize(); this.fx[s] = f;
+      const td = J[IX['f0c' + s]].clone().sub(J[IX['f0a' + s]]).normalize(); f.a[0] = V().crossVectors(td, J[IX['f2a' + s]].clone().addScaledVector(n, .05).sub(J[IX['f0a' + s]]).normalize()).normalize(); basis(f.d, f.n, f.q0 = Q(), m1); f.q0.invert(); this.fx[s] = f;
     }
     this.q = new Float32Array(NB * 4); this.o = new Float32Array(NB * 4); this.hip = [0, 0, 0]; this.wq = J.map(Q); this.wp = J.map(() => V()); this.lay = new Map();
     const r = Math.random; this.speed = 0; this.t = r() * 40; this.phase = r() * 3; this.sit = 0; this.sitT = 0; this.seatH = .46; this.lean = 0; this.leanT = 0; this.idleC = 'idle'; this.nx = 4 + r() * 14; this.tkC = TALK[r() * 3 | 0];
     this.handT = { L: null, R: null }; this.handW = { L: 0, R: 0 }; this.handP = { L: V(), R: V() }; this.grip = { L: 0, R: 0 }; this.gripT = { L: .25, R: .25 };
-    this.look = null; this.ly = 0; this.lp = 0; this.talk = 0; this.talking = false; this.blink = 0; this.nb = 1 + r() * 3; this.smile = .1; this.smileT = .1; this.dance = 0; this.danceT = 0; this.nod = 0; this.nap = 0; this.napT = 0; this.held = {}; this.bob = 0; this.mv = [0, 0]; this.sac = [0, 0, 0];
+    this.look = null; this.ly = 0; this.lp = 0; this.talk = 0; this.talking = false; this.blink = 0; this.nb = 1 + r() * 3; this.smile = .1; this.smileT = .1; this.dance = 0; this.danceT = 0; this.nod = 0; this.nap = 0; this.napT = 0; this.held = {}; this.handO = { L: null, R: null }; this.miring = 0; this.mr = 0; this.root.rotation.order = 'YXZ'; this.bob = 0; this.mv = [0, 0]; this.sac = [0, 0, 0];
   }
   mkFar(tx) { // the whole person as a single mesh with one small picture
     const R = { body: [0, 0, .5, 1], head: [.5, 0, .25, .5], hair: [.75, 0, .25, .5], equip: [.5, .5, .25, .5] }, L = this.meshes.filter(m => R[m.k] && tx[m.k]?.image), c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'copy';
@@ -121,16 +124,18 @@ export class Actor {
     // arms
     for (let i = 0; i <= IX.head; i++) this.fk(i);
     for (const [k, sg] of [['L', 1], ['R', -1]]) {
-      let tg = this.handT[k]; const want = tg ? 1 : 0; let H = tg; if (!tg && this.nap > .3) H = t1.set(sg * .08, this.seatH + .19, .20);
+      let tg = this.handT[k], ho = tg?.o || this.handO[k] || (this.held[k] ? this.held[k].userData.ho || (this.held[k].userData.mid ? 'box' : 'cup') : this.tarik ? 'tali' : null); if (k === 'L' && this.held.R?.userData.mid) ho = 'box'; const kk = this.h / 1.72, pole = t5.set(sg * .6, -.8, -.35).clone();
+      if (this.waveT && k === 'R') { tg = V(-.30 * kk - .05 * Math.sin(this.t * 9), 1.47 * kk + (this.sit > .5 ? this.seatH - .90 : 0), .20); ho = 'wave'; pole.set(-.42, -1, .06); } else if (this.lipat && this.speed < .1) { tg = V(k === 'R' ? .055 : -.065, (k === 'R' ? 1.215 : 1.145) * kk, k === 'R' ? .285 : .235); ho = 'lipat'; pole.set(sg * .75, -.65, -.1); }
+      const want = tg ? 1 : 0; let H = tg; if (!tg && this.nap > .3) H = t1.set(sg * .08, this.seatH + .19, .20);
       this.handW[k] = damp(this.handW[k], want || (H ? .9 : 0), 9, dt); if (H) { if (this.handW[k] < .05) { const h = IX['hand' + k]; for (const n of ['shoulder', 'arm', 'fore', 'hand']) this.fk(IX[n + k]); this.handP[k].copy(this.wp[h]); } this.handP[k].lerp(H, 1 - Math.exp(-10 * dt)); }
-      if (this.handW[k] > .01) { this.ik(IX['shoulder' + k], IX['arm' + k], IX['fore' + k], IX['hand' + k], this.handP[k], this.handW[k], t5.set(sg * .6, -.8, -.35).clone()); const h = IX['hand' + k]; qb.fromArray(q, h * 4).slerp(q3.identity(), this.handW[k] * .7).toArray(q, h * 4); }
-      const g = this.grip[k] = damp(this.grip[k], this.gripT[k], 9, dt), f = this.fx[k], gw = Math.max(this.handW[k] * .8, ss((g - .27) / .2)); if (gw > .02) for (let i = 0; i < 5; i++) { const gi = i === 1 && this.idx && k === 'R' ? this.idx.v : Math.max(.14, g), m = i ? [.95, 1.25, .8] : [.35, .4, .5]; 'abc'.split('').forEach((c, j) => this.setQ(IX[`f${i}${c}${k}`], f.a[i], gi * m[j], gw)); }
+      if (this.handW[k] > .01) { this.ik(IX['shoulder' + k], IX['arm' + k], IX['fore' + k], IX['hand' + k], this.handP[k], this.handW[k], pole); const h = IX['hand' + k]; if (ho) { let d, n; if (ho.d) { d = ho.d; n = ho.n; } else { const [a, b] = HO[ho]; d = V(a[0] * -sg, a[1] + (ho === 'wave' ? 0 : 0), a[2]); n = V(b[0] * -sg, b[1], b[2]); if (ho === 'wave') d.x += Math.sin(this.t * 9) * .20; } basis(d, n, qh, m2).multiply(this.fx[k].q0); for (const e of ['shoulder', 'arm', 'fore']) this.fk(IX[e + k]); qr.copy(this.wq[IX['fore' + k]]).invert().multiply(qh); qb.fromArray(q, h * 4).slerp(qr, Math.min(1, this.handW[k] * 1.05)).toArray(q, h * 4); } else qb.fromArray(q, h * 4).slerp(q3.identity(), this.handW[k] * .7).toArray(q, h * 4); }
+      const g = this.grip[k] = damp(this.grip[k], this.gripT[k], 9, dt), f = this.fx[k], gw = Math.max(this.handW[k] * .8, ss((g - .27) / .2)) * (ho === 'wave' ? .35 : 1); if (gw > .02) for (let i = 0; i < 5; i++) { const gi = i === 1 && this.idx && k === 'R' ? this.idx.v : Math.max(.14, g), m = i ? [.95, 1.25, .8] : [.35, .4, .5]; 'abc'.split('').forEach((c, j) => this.setQ(IX[`f${i}${c}${k}`], f.a[i], gi * m[j], gw)); }
     }
     for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(q, i * 4); this.dirty = true;
     // face
     const tt = this.t; this.nb -= dt; if (this.nb < 0) { this.blink = 1; this.nb = 1.4 + Math.random() * 3.8; } this.blink = Math.max(0, this.blink - dt * 6.5); this.smile = damp(this.smile, this.smileT, 4, dt);
-    const bl = Math.max(this.nap > .5 ? 1 : 0, Math.sin(Math.min(1, this.blink) * Math.PI), cl(this.lp * .35, 0, .3)), en = Math.max(0, .55 + .45 * Math.sin(tt * 2.3) + .2 * Math.sin(tt * 1.1 + 2)), aa = tk * en * Math.max(0, .34 + .36 * Math.sin(tt * 14.3) + .22 * Math.sin(tt * 8.7 + 1)), oh = tk * en * Math.max(0, .25 * Math.sin(tt * 6.1 + 2) + .3 * Math.sin(tt * 10.9));
-    const ch = this.chew ? Math.max(0, Math.sin(tt * 11)) * .22 : 0; for (const m of this.meshes) if (m.face) { const I = m.morphTargetInfluences; I[0] = bl; I[1] = Math.min(.42, aa * .55 + ch); I[2] = Math.min(.4, oh * .6); I[3] = this.smile * (1 - aa * .5); I[4] = tk * (.25 + .3 * Math.sin(tt * 1.9)) + this.smile * .15; }
-    this.root.rotation.y = this.yaw;
+    const bl = Math.max(this.nap > .5 ? 1 : 0, Math.sin(Math.min(1, this.blink) * Math.PI), cl(this.lp * .35, 0, .3)), en = Math.max(0, .55 + .45 * Math.sin(tt * 2.3) + .2 * Math.sin(tt * 1.1 + 2)), vx = this.vox ? this.vox() : -1, aa = vx >= 0 ? Math.min(1, vx * (1.5 + .3 * Math.sin(tt * 9))) : tk * en * Math.max(0, .34 + .36 * Math.sin(tt * 14.3) + .22 * Math.sin(tt * 8.7 + 1)), oh = vx >= 0 ? Math.min(1, vx * .8) * Math.max(0, .5 + .5 * Math.sin(tt * 7.3)) : tk * en * Math.max(0, .25 * Math.sin(tt * 6.1 + 2) + .3 * Math.sin(tt * 10.9));
+    const ch = this.chew ? Math.max(0, Math.sin(tt * 11)) * .22 : 0; for (const m of this.meshes) if (m.face) { const I = m.morphTargetInfluences; I[0] = bl; I[1] = Math.min(.30, aa * .42 + ch); I[2] = Math.min(.24, oh * .4); I[3] = this.smile * (1 - aa * .5); I[4] = tk * (.25 + .3 * Math.sin(tt * 1.9)) + this.smile * .15; }
+    this.mr = damp(this.mr, this.miring, 6, dt); this.root.rotation.set(this.mr, this.yaw, 0);
   }
 }

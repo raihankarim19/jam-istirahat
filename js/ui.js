@@ -11,18 +11,24 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0
 export function toast(t, b) { const e = el('div', { className: 'ts' }); if (b) e.append(el('b', { textContent: b + ' ' })); e.append(t); $('toasts').append(e); setTimeout(() => e.remove(), 3200); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
 export function banner(h, p, done, ms = 2600) { const b = $('ban'); b.className = done ? 'done' : ''; b.replaceChildren(el('div', {}, el('h2', { textContent: h }), p ? el('p', { textContent: p }) : null)); b.hidden = false; clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, ms); }
 export const wait = ms => new Promise(r => setTimeout(r, ms));
-export async function fade(txt, mid, hold = 500) { const f = $('fade'); f.textContent = txt || ''; f.style.opacity = 1; await wait(480); await mid?.(); await wait(hold); f.style.opacity = 0; }
+export async function fade(txt, mid, hold = 500) { const f = $('fade'); f.replaceChildren(...String(txt || '').split('\n').map((t, i, a) => el(a.length > 1 ? i ? 'strong' : 'span' : 'strong', { textContent: t }))); f.style.opacity = 1; await wait(480); await mid?.(); await wait(hold); f.style.opacity = 0; }
 let adv = null, typing = false;
 export const dlgOpen = () => !$('dlg').hidden;
 export function advance() { adv && adv(); }
 // one line of dialogue; resolves with the chosen index (or -1). It always owns the screen: any open panel is closed first.
-let lock = 0;
+// voice() starts the spoken line and returns { dur, end }; with o.auto the talk moves on by itself once it is said
+let lock = 0; export const kilat = { on: false }; // test runs skip the waiting
 export function say(who, text, o = {}) {
   return new Promise(res => {
-    miniClose(); $('ban').hidden = true; const d = $('dlg'); d.hidden = false; $('dtx').textContent = ''; $('dn').textContent = who.name; $('dj').textContent = who.job || ''; $('dbx').classList.toggle('me', !!who.me); $('chs').replaceChildren(); let i = 0, t; typing = true; lock = performance.now() + 120; o.start?.(); const only = !!o.ch && /^\.*$/.test(text); $('dbx').hidden = only;
-    const step = () => { i = Math.min(text.length, i + 1); $('dtx').textContent = text.slice(0, i); if (i % 3 === 1 && /[a-z]/i.test(text[i - 1] || '')) who.sex && A.babble(who.sex, who.pitch || 1); if (i < text.length) t = setTimeout(step, /[.?!]/.test(text[i - 1]) ? 150 : text[i - 1] === ',' ? 85 : 15); else end(); };
-    const end = () => { clearTimeout(t); $('dtx').textContent = text; typing = false; o.end?.(); $('dbx').classList.toggle('more', !o.ch); if (o.ch) $('chs').replaceChildren(...o.ch.map((c, k) => el('button', { textContent: c, on: { click: e => { e.stopPropagation(); if (performance.now() > lock) fin(k); } } }))); };
-    const fin = k => { adv = null; clearTimeout(t); $('dbx').classList.remove('more'); A.play('tap', { v: .5 }); $('chs').replaceChildren(); $('dbx').hidden = false; o.pick?.(k); res(k); };
+    miniClose(); $('ban').hidden = true; const d = $('dlg'); d.hidden = false; $('dtx').textContent = ''; $('dn').textContent = who.name; $('dj').textContent = who.job || ''; $('dbx').classList.toggle('me', !!who.me); $('chs').replaceChildren(); $('dbx').classList.remove('more'); let i = 0, t, t2, over = false; typing = true; lock = performance.now() + 120; o.start?.(); const only = !!o.ch && /^\.*$/.test(text); $('dbx').hidden = only;
+    const vo = !only && o.voice ? o.voice() : null, slow = vo ? Math.max(8, vo.dur * 1000 * .86 / Math.max(1, text.length)) : 0; let t0 = performance.now();
+    const step = () => { if (vo) i = Math.min(text.length, Math.max(i + 1, Math.floor((performance.now() - t0) / slow))); else i = Math.min(text.length, i + 1); $('dtx').textContent = text.slice(0, i); if (i < text.length) t = setTimeout(step, vo ? 24 : /[.?!]/.test(text[i - 1]) ? 150 : text[i - 1] === ',' ? 85 : 18); else end(); };
+    const end = () => { clearTimeout(t); if (!typing) return; $('dtx').textContent = text; typing = false; $('dbx').classList.toggle('more', !o.ch); if (o.ch) $('chs').replaceChildren(...o.ch.map((c, k) => el('button', { textContent: c, on: { click: e => { e.stopPropagation(); if (performance.now() > lock) fin(k); } } }))); if (!vo) quiet(); };
+    const quiet = () => { if (over) return; over = true; o.end?.(); if (vo && o.auto && !o.ch) t2 = setTimeout(() => fin(-1), 260); };
+    vo?.end.then(() => { quiet(); if (typing) end(); });
+    const fin = async k => { if (adv === null) return; adv = null; clearTimeout(t); clearTimeout(t2); if (!over) { over = true; o.end?.(); } vo?.stop(); $('dbx').classList.remove('more'); A.play('tap', { v: .35 }); $('chs').replaceChildren(); $('dbx').hidden = false;
+      if (k >= 0 && o.spoken) { const p = kilat.on ? (o.spoken(k)?.stop(), null) : o.spoken(k); if (p) { $('dn').textContent = o.me.name; $('dj').textContent = ''; $('dbx').classList.add('me'); $('dtx').textContent = o.ch[k]; await new Promise(r => { adv = r; lock = performance.now() + 200; p.end.then(r); }); adv = null; p.stop(); } o.done?.(); }
+      res(k); };
     adv = () => { if (performance.now() < lock) return; if (typing) end(); else if (!o.ch) fin(-1); }; if (only) end(); else t = setTimeout(step, 30);
   });
 }
@@ -30,7 +36,7 @@ export const dlgClose = () => { $('dlg').hidden = true; adv = null; };
 // tap anywhere on the screen to hurry the line or go on
 $('dlg').addEventListener('pointerdown', e => { if (e.target.closest('#chs')) return; e.preventDefault(); advance(); });
 // ---- mini-game shell
-export function mini(title, sub, ...body) { $('dlg').hidden = true; $('mbx').replaceChildren(el('h3', { textContent: title }), el('p', { textContent: sub, id: 'msub' }), ...body); $('mini').hidden = false; document.body.classList.add('mo'); }
+export function mini(title, sub, ...body) { $('dlg').hidden = $('ban').hidden = true; $('mbx').replaceChildren(el('h3', { textContent: title }), el('p', { textContent: sub, id: 'msub' }), ...body); $('mini').hidden = false; document.body.classList.add('mo'); }
 // finger area over the scene itself: reports the angle around a moving centre
 let zf = null, zc = [0, 0];
 export function zone(f) { const z = $('zone'); zf = f; z.hidden = false; const an = e => Math.atan2(e.clientY - zc[1], e.clientX - zc[0]); z.onpointerdown = e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch { } zf?.(null); zf?.(an(e)); }; z.onpointermove = e => { if (e.pointerType === 'mouse' && !e.buttons) return; for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) zf?.(an(q)); }; z.onpointerup = z.onpointercancel = () => zf?.(null); return { at: (x, y, p, t) => { zc = [x, y]; const r = $('zr'); r.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; r.style.opacity = p > .9 ? 0 : 1; r.firstElementChild.style.transform = `rotate(${(t * 110 % 360).toFixed(1)}deg)`; } }; }

@@ -11,11 +11,10 @@ export function build1(L) {
   const at = V(-9, 1, -8.8), pan = mat('#bfe6e2', .08, 0, at, { transparent: true, opacity: .34, depthWrite: false, side: T.DoubleSide }), edge = mat('#d6d9db', .2, 1, at);
   // gate flaps slide into their posts
   P1.flap = P1.lanes.map(z => [-1, 1].map(s => { const g = new T.Group(); g.position.set(GX, 0, z + s * .245); g.add(box(.02, .62, .45, pan, 0, .56, 0), box(.03, .64, .015, edge, 0, .56, -s * .225), box(.03, .015, .45, edge, 0, .87, 0)); g.children[0].renderOrder = 6; root1.add(g); return g; }));
-  P1.lamp = P1.lanes.map(z => [-1, 1].map(s => { const m = new T.MeshBasicMaterial({ color: '#ff5a3c' }), b = box(.16, .006, .05, m, GX + s * .40, .997, z - .575); root1.add(b); return m; }));
+  P1.lamp = P1.lanes.map(z => [-1, 1].map(s => { const m = new T.MeshBasicMaterial({ color: '#ff5a3c' }), b = box(.16, .006, .05, m, GX + s * .40, .997, z - s * .575); root1.add(b); return m; }));
   P1.cols = P1.lanes.map(z => { const c = [GX - .05, z - .5, GX + .05, z + .5]; L.col.push(c); return c; });
   P1.gate = (i, v) => { P1.want[i] = v; const c = P1.cols[i], z = P1.lanes[i]; c[1] = v ? 900 : z - .5; c[3] = v ? 901 : z + .5; P1.lamp[i].forEach(m => m.color.set(v ? '#2fe08a' : '#ff5a3c')); };
-  // middle lift
-  const st = mat('#b4b9bc', .28, .95, V(-13.2, 1.2, -7.4)); P1.lift = [-1, 1].map(s => { const b = box(.6, 2.25, .035, st, -13.2 + s * .3, 1.125, -6.55); b.userData.x0 = b.position.x; b.userData.s = s; root1.add(b); return b; });
+  P1.kartu = new T.Group(); { const K = V(-9.4, 1, -8.8); P1.kartu.add(box(.086, .0016, .054, mat('#f3f1ea', .35, 0, K)), box(.086, .0018, .014, mat('#0f6e63', .35, 0, K), 0, .0002, -.017), box(.018, .0019, .022, mat('#c79a7a', .5, 0, K), -.026, .0002, .008)); P1.kartu.visible = false; root1.add(P1.kartu); }
   // entrance and shop doors
   const gm = new T.MeshBasicMaterial({ color: '#dcebe8', transparent: true, opacity: .12, depthWrite: false, side: T.DoubleSide }), fr = mat('#232629', .4, .2, V(0, 1.2, 5.6)), fr2 = mat('#c3c7ca', .3, .9, V(13.3, 1.2, 24.4));
   P1.ent = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .8, 0, 6); const p = new T.Mesh(new T.PlaneGeometry(1.54, 2.5), gm); p.position.y = 1.32; p.renderOrder = 6; g.add(p, box(1.6, .08, .05, fr, 0, .05, 0), box(1.6, .06, .05, fr, 0, 2.6, 0), box(.05, 2.6, .05, fr, -.77, 1.32, 0), box(.05, 2.6, .05, fr, .77, 1.32, 0)); g.userData = { s, x0: s * .8 }; root1.add(g); return g; });
@@ -42,4 +41,3 @@ export function update1(dt, now, all, on) {
   const e = near(all, 0, 6) < 2.7 ? 1 : 0, s = near(all, 13.5, 24.35) < 1.9 ? 1 : 0; if (e !== P1.eT) { P1.eT = e; on?.('ent', e); } if (s !== P1.sT) { P1.sT = s; on?.('shop', s); }
   P1.entK += (e - P1.entK) * Math.min(1, dt * 4.5); P1.shopK += (s - P1.shopK) * Math.min(1, dt * 5); for (const g of P1.ent) g.position.x = g.userData.x0 + g.userData.s * P1.entK * 1.42; for (const g of P1.shop) g.position.z = g.userData.z0 + g.userData.s * P1.shopK * .80;
 }
-export const liftDoor = k => { for (const b of P1.lift) b.position.x = b.userData.x0 + b.userData.s * k * .57; };
