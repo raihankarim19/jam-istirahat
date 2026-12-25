@@ -145,3 +145,21 @@ float rim=pow(1.-saturate(dot(normal,geometryViewDir)),3.);irradiance+=rim*ambCu
 `);
   });
 }
+
+// people across the room: one draw, light taken per vertex, sun still falls on them
+export function farMat(map, cu) {
+  return new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...G, map: { value: map }, uCube: cu }, vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+attribute vec4 aAO;uniform vec3 uCube[6];varying vec2 vU;varying vec3 vWP,vN,vI;varying float vH;
+vec3 ambCube(vec3 n){vec3 q=n*n;return q.x*(n.x>0.?uCube[0]:uCube[1])+q.y*(n.y>0.?uCube[2]:uCube[3])+q.z*(n.z>0.?uCube[4]:uCube[5]);}
+void main(){vU=uv;
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+vec4 w=modelMatrix*vec4(transformed,1.);vWP=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);vH=aAO.y;float ao=aAO.x;vI=ambCube(vN)*mix(ao*ao,ao,.6);gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `#include <common>
+uniform sampler2D map;varying vec2 vU;varying vec3 vWP,vN,vI;varying float vH;${sunGLSL}
+void main(){vec4 t=texture2D(map,vU);if(vH>.5&&t.a<.42)discard;vec3 n=normalize(gl_FrontFacing?vN:-vN),l=vI;float s=dot(n,uSunD);if(s>0.)l+=sunC(vWP)*sunVis(vWP,n)*s*.78;float r=1.-abs(dot(n,normalize(cameraPosition-vWP)));gl_FragColor=vec4(t.rgb*l+l*r*r*r*.03,1.);}` });
+}

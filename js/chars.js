@@ -1,6 +1,6 @@
 // Characters: Rocketbox-based skinned meshes, layered motion capture, look-at, hand/foot IK, faces.
 import * as T from 'three';
-import { charMat, cube } from './shade.js';
+import { farMat, charMat, cube } from './shade.js';
 let P, A, NB, IX = {}, PAR, AR = [], AL = [], HN = []; const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 const clips = { m: {}, f: {} }, MO = ['blink', 'aa', 'oh', 'smile', 'brow'];
 export function setup(chars, anims) {
@@ -54,6 +54,14 @@ export class Actor {
     const r = Math.random; this.speed = 0; this.t = r() * 40; this.phase = r() * 3; this.sit = 0; this.sitT = 0; this.seatH = .46; this.lean = 0; this.leanT = 0; this.idleC = 'idle'; this.nx = 4 + r() * 14; this.tkC = TALK[r() * 3 | 0];
     this.handT = { L: null, R: null }; this.handW = { L: 0, R: 0 }; this.handP = { L: V(), R: V() }; this.grip = { L: 0, R: 0 }; this.gripT = { L: .25, R: .25 };
     this.look = null; this.ly = 0; this.lp = 0; this.talk = 0; this.talking = false; this.blink = 0; this.nb = 1 + r() * 3; this.smile = .1; this.smileT = .1; this.dance = 0; this.danceT = 0; this.nod = 0; this.nap = 0; this.napT = 0; this.held = {}; this.bob = 0; this.mv = [0, 0]; this.sac = [0, 0, 0];
+  }
+  mkFar(tx) { // the whole person as a single mesh with one small picture
+    const R = { body: [0, 0, .5, 1], head: [.5, 0, .25, .5], hair: [.75, 0, .25, .5], equip: [.5, .5, .25, .5] }, L = this.meshes.filter(m => R[m.k] && tx[m.k]?.image), c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'copy';
+    for (const m of L) { const [a, b, w, h] = R[m.k]; x.save(); x.beginPath(); x.rect(a * 1024, b * 512, w * 1024, h * 512); x.clip(); x.drawImage(tx[m.k].image, a * 1024, b * 512, w * 1024, h * 512); x.restore(); }
+    const g = new T.BufferGeometry(), gs = L.map(m => m.geos[m.geos.length - 1]), n = gs.reduce((s, q) => s + q.attributes.position.count, 0), N = { position: [Float32Array, 3], normal: [Int8Array, 4, 1], aAO: [Uint8Array, 4, 1], uv: [Uint16Array, 2, 1], skinIndex: [Uint8Array, 4], skinWeight: [Uint8Array, 4, 1] };
+    for (const k in N) { const [C, w, nm] = N[k], o = new C(n * w); let i = 0; gs.forEach((q, j) => { const s = q.attributes[k].array, r = R[L[j].k]; if (k === 'uv') for (let e = 0; e < s.length; e += 2) { o[i + e] = (r[0] + (.004 + s[e] / 65535 * .992) * r[2]) * 65535; o[i + e + 1] = (r[1] + (.004 + s[e + 1] / 65535 * .992) * r[3]) * 65535; } else o.set(s, i); if (k === 'aAO') for (let e = 1; e < s.length; e += 4) o[i + e] = L[j].k === 'hair' ? 255 : 0; i += s.length; }); g.setAttribute(k, new T.BufferAttribute(o, w, !!nm)); }
+    const ix = []; let v = 0; for (const q of gs) { for (const j of q.index.array) ix.push(j + v); v += q.attributes.position.count; } g.setIndex(ix); const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 2;
+    const f = this.far = new T.SkinnedMesh(g, farMat(t, this.cube)); f.bind(this.skel, new T.Matrix4()); f.frustumCulled = false; f.visible = false; f.layers.enable(1); f.layers.enable(2); this.root.add(f);
   }
   lod(n) { for (const m of this.meshes) m.geometry = m.geos[Math.min(n, m.geos.length - 1)]; }
   set visible(v) { this.root.visible = v; } get visible() { return this.root.visible; }
