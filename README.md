@@ -15,7 +15,7 @@ Game 3D tentang satu jam istirahat di kantor. Hangatkan bekal, seduh kopi, bagi 
 | Kamera | Geser jempol kanan | Tarik mouse |
 | Aksi | Tombol kuning | E |
 
-Pemuatan pertama sekitar 22 MB, jadi lebih enak pakai Wi-Fi. Kalau terasa berat, turunkan kualitas grafik di menu HP dalam game, bagian Pengaturan.
+Pemuatan pertama sekitar 22 MB, jadi lebih enak pakai Wi-Fi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
 
 ## Menjalankan di komputer sendiri
 
