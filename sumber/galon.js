@@ -4,11 +4,7 @@ import { tween } from './props.js';
 import { buatGalon, buih } from './bantu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, R = Math.random, rnd = a => a[R() * a.length | 0], Y = V(0, 1, 0);
 // the shouting. Clips are made from this table
-export const GL = {
-  me: { kena: ['Gila kamu!', 'Kamu yang gila!', 'Rasain!', 'Siapa yang ngabisin airnya, hah?', 'Gila kamu!', 'Kamu yang gila!'], aduh: ['Aduh!', 'Aduh, kepalaku!', 'Eh, sakit tahu!'], luput: ['Eits, nggak kena!', 'Lewat!', 'Kurang cepet!'], slip: ['Eh, licin!', 'Yah, meleset.'] },
-  dimas: { kena: ['Gila kamu!', 'Kamu yang gila!', 'Enak aja nuduh-nuduh!', 'Nih, giliranmu!', 'Gila kamu!', 'Kamu yang gila!'], aduh: ['Aduh!', 'Salah gue apa sih?', 'Aduh, kepala gue!'], luput: ['Nggak kena!', 'Woi, hampir!', 'Meleset!'], slip: ['Eh, eh, licin!', 'Yah.'] },
-  kevin: ['Eh, eh, udah dong, Kak!', 'Kak, pelan-pelan!', 'Waduh, waduh!'], tasya: ['Videoin, videoin!', 'Gila, seru banget!', 'Ih, bunyinya!'], yoga: ['Awas belakang!', 'Seri ini mah.', 'Udah, nanti penyok.'], ratih: ['Ya ampun, galonnya kan mau ditukar!', 'Eh, udah, udah!', 'Zoel, minta maaf aja!']
-};
+export const GL = { me: ['Gila kamu!'], dimas: ['Kamu yang gila!'] };
 const PENONTON = [['kevin', 3.5, 1.30, -1.5], ['tasya', 3.9, 2.10, -1.6], ['yoga', 3.7, 2.95, -1.8], ['ratih', 2.75, .75, -.9]];
 export function adu(g, C, kit) {
   const { S, U, A, npcs } = g, { el, wait } = U, me = () => g.me, gerak = (t, f) => new Promise(r => tween(t, f, r)); let bu = null;
@@ -18,14 +14,14 @@ export function adu(g, C, kit) {
   const lepas = a => { a.handT.R = a.handT.L = null; a.handO.R = a.handO.L = null; a.hk = a.hw = 0; a.gripT.L = a.gripT.R = .25; };
   const P0 = { siap: [V(0, .98, .32), .62], angkat: [V(0, 1.50, .05), 2.45], pukul: [V(0, 1.50, .50), .30], ikut: [V(0, 1.08, .52), -.50] }, mix = (a, b, e) => [a[0].clone().lerp(b[0], e), a[1] + (b[1] - a[1]) * e];
   return async function main(o = {}) {
-    const a = me(), b = npcs.dimas, G = gal(), X = 1.5, za = 1.56, zb = 2.82, simp = PENONTON.map(([k]) => { const n = npcs[k]; return [k, n.pos.clone(), n.yaw, n.sitT, n.at, n.lock, n.path, n.seatI]; }), kun = [b.at, b.lock, b.pos.clone(), b.yaw, b.sitT]; let ha = 100, hb = 100, tamat = 0, ke = 0;
+    const a = me(), b = npcs.dimas, G = gal(), X = 1.5, za = 1.56, zb = 2.82, simp = PENONTON.map(([k]) => { const n = npcs[k]; return [k, n.pos.clone(), n.yaw, n.sitT, n.at, n.lock, n.path, n.seatI]; }), kun = [b.at, b.lock, b.pos.clone(), b.yaw, b.sitT]; let ha = 100, hb = 100, tamat = 0;
     const taruh = (n, x, z, y) => { n.path = null; if (n.sitT) g.stand(n); n.sit = n.sitT = 0; n.moveSit = false; n.speed = 0; n.pos.set(x, 0, z); n.yaw = n.homeYaw = y; n.lock = true; n.look = null; };
     await U.fade(o.judul || '', async () => { taruh(a, X, za, 0); taruh(b, X, zb, PI); for (const [k, x, z, y] of PENONTON) { npcs[k].visible = true; npcs[k].off = false; taruh(npcs[k], x, z, y); npcs[k].look = V(X, 1.3, 2.2); } const h = npcs.bram; if (h) { h.vis0 = h.visible; h.visible = false; } bawa(a, ...P0.siap); g.setShot(V(g.portrait ? -2.35 : -2.6, 1.30, 2.17), V(X, 1.02, 2.19), g.portrait ? 49 : 33, { cut: 1, pf: 1.2 }); }, 250);
     // ---- screen
     const bar = (n, c) => { const e = el('div', { className: 'gg' }, el('b', { textContent: n }), el('i', {}, el('u', { style: 'background:' + c }))); e.set = v => e.querySelector('u').style.width = Math.max(0, v) + '%'; return e; }, ba = bar(C.nama(S.char), '#19b39b'), bb = bar('Zoel', '#f5b733'), ga = U.gauge(.40, .60); let klik = null;
     U.mini('Adu galon', 'Pukulan pertama punyamu.', el('div', { className: 'gz' }, ba, bb), ga, el('div', { style: 'height:12px' }), U.tapBtn('Getok!', () => { const f = klik; klik = null; f?.(); })); const btn = document.querySelector('#mbx .btn.big'), tulis = (t, s) => { btn.textContent = t; U.miniSub(s); };
-    const kata = (t, p, tr) => { const v = p.clone().project(g.cam), e = el('b', { className: tr ? 'dor gila' : 'dor', textContent: t, style: `left:${tr ? Math.max(27, Math.min(73, (v.x * .5 + .5) * 100)) : (v.x * .5 + .5) * 100}%;top:${(.5 - v.y * .5) * 100}%` }); document.body.append(e); setTimeout(() => e.remove(), tr ? 1300 : 800); }, bicara = (n, t, d = 0) => setTimeout(() => { if (tamat) return; A.speak(n === a ? S.char : n.id, t, n, { v: 1.15, lepas: 1 }); if (/^(Gila kamu|Kamu yang gila)!$/.test(t)) kata(t.toUpperCase(), n.head(V()).add(V(0, .27, 0)), 1); }, d), sorak = () => { if (R() < .42) { const [k] = rnd(PENONTON); setTimeout(() => { if (!tamat) { A.speak(k, rnd(GL[k]), npcs[k], { v: .7, lepas: 1 }); } }, 900); } for (const [k] of PENONTON) if (R() < .3) npcs[k].play(rnd(['laugh', 'clap', 'shrug'])); };
-    const suara = n => n === a ? GL.me : GL.dimas; g.mode = { langkah: dt => bu.jalan(dt), tombol: null };
+    const kata = (t, p, tr) => { const v = p.clone().project(g.cam), e = el('b', { className: tr ? 'dor gila' : 'dor', textContent: t, style: `left:${tr ? Math.max(27, Math.min(73, (v.x * .5 + .5) * 100)) : (v.x * .5 + .5) * 100}%;top:${(.5 - v.y * .5) * 100}%` }); document.body.append(e); setTimeout(() => e.remove(), tr ? 1300 : 800); }, bicara = (n, t, d = 0) => setTimeout(() => { if (tamat) return; A.speak(n === a ? S.char : n.id, t, n, { v: 1.15, lepas: 1 }); if (/^(Gila kamu|Kamu yang gila)!$/.test(t)) kata(t.toUpperCase(), n.head(V()).add(V(0, .27, 0)), 1); }, d), sorak = () => { for (const [k] of PENONTON) if (R() < .3) npcs[k].play(rnd(['laugh', 'clap', 'shrug'])); };
+    const teriak = (n, d) => bicara(n, (n === a ? GL.me : GL.dimas)[0], d); g.mode = { langkah: dt => bu.jalan(dt), tombol: null };
     // the marker runs along the bar. bolak: back and forth until you tap; otherwise once across, the blow lands in the middle of the green
     const tepat = (laju, bolak, lihat) => new Promise(r => { let v = 0, d = 1, h = -1; const beres = q => { stop(); klik = null; r(q); }; klik = () => { h = v; const e = Math.abs(v - .5); beres(e < .045 ? 2 : e < .115 ? 1 : 0); }; g.cheat = () => beres(2); const stop = U.loop(dt => { v += d * laju * dt; if (v > 1) { if (!bolak) { beres(-1); return false; } v = 1; d = -1; } if (v < 0) { v = 0; d = 1; } ga.set(v); lihat?.(v); }); });
     // both hands go to the sore spot
@@ -33,10 +29,10 @@ export function adu(g, C, kit) {
     const dor = async (p, v, q) => { // p swings, v is in the way
       const s = p.pos.z < v.pos.z ? 1 : -1, z0 = p.pos.z; A.play('lempar', { v: .8, rate: .8 }); await gerak(.12, e => { bawa(p, ...mix(P0.angkat, P0.pukul, e * e)); p.pos.z = z0 + s * .16 * e; });
       if (q > 0) {
-        const h = v.head(V()); v.pk = q > 1 ? 1.5 : 1.25; v.pks = R() < .5 ? -1 : 1; g.shot.goyang = q > 1 ? .34 : .22; A.play('bonk', { v: 1, rate: .92 + R() * .2 }); kata(q > 1 ? rnd(['BONK!', 'TUNG!']) : rnd(['Bonk!', 'Dug!']), h.clone().add(V(0, .18, 0))); bu.tambah(h.x, h.y + .05, h.z, q > 1 ? 16 : 9, { v: 1.7, t: .7, g: 3, s: .045, c: [1, .86, .35], up: 1.0 }); bu.tambah(h.x, h.y, h.z, 5, { v: .7, t: .6, g: 0, s: .22, c: [.92, .92, .9], tb: 1, a: .4 }); await wait(60); bicara(v, rnd(suara(v).aduh)); bicara(p, suara(p).kena[ke++ % 6], 620); sorak(); aduh(v);
+        const h = v.head(V()); v.pk = q > 1 ? 1.5 : 1.25; v.pks = R() < .5 ? -1 : 1; g.shot.goyang = q > 1 ? .34 : .22; A.play('bonk', { v: 1, rate: .92 + R() * .2 }); bu.tambah(h.x, h.y + .05, h.z, q > 1 ? 16 : 9, { v: 1.7, t: .7, g: 3, s: .045, c: [1, .86, .35], up: 1.0 }); bu.tambah(h.x, h.y, h.z, 5, { v: .7, t: .6, g: 0, s: .22, c: [.92, .92, .9], tb: 1, a: .4 }); await wait(60); teriak(p, 180); sorak(); aduh(v);
         const g0 = v.pos.z, c = s * .10; gerak(.25, e => { v.pos.z = g0 + c * Math.sin(e * PI * .5); }); await gerak(.20, e => bawa(p, ...mix(P0.pukul, P0.ikut, e))); await wait(420); sembuh(v);
       } else { // through thin air, all the way round
-        bicara(v, rnd(suara(v).luput), 160); const y0 = p.yaw; await gerak(.62, e => { bawa(p, V(0, 1.18, .44), -.05 - .2 * Math.sin(e * PI)); p.yaw = y0 + 2 * PI * e * (2 - e); }); p.yaw = y0; bicara(p, rnd(suara(p).slip), 200); sorak(); await wait(200);
+        teriak(p, 160); const y0 = p.yaw; await gerak(.62, e => { bawa(p, V(0, 1.18, .44), -.05 - .2 * Math.sin(e * PI)); p.yaw = y0 + 2 * PI * e * (2 - e); }); p.yaw = y0; sorak(); await wait(200);
       }
       p.pos.z = z0; await oper(p, v);
     };

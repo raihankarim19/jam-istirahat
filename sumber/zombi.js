@@ -24,7 +24,7 @@ export const ZL = {
   tasya: ['Ih, jangan deket-deket!', 'Masih ada yang di kanan!', 'Kena! Eh, kena!'],
   nadine: ['Satu-satu ya, semua kebagian.', 'Kerupukku abis, minta lagi!', 'Yang baju merah, sini!'],
   ujang: ['Awas licin, baru saya pel!', 'Galonnya siap nih!', 'Ayo, ayo, pada makan!'],
-  wulan: ['Tim 2 udah turun semua!', 'Yang belum makan, baris dulu!', 'Itu satu lagi masuk!'],
+  wulan: ['Divisi Human udah turun semua!', 'Yang belum makan, baris dulu!', 'Itu satu lagi masuk!'],
   gilang: ['Ini mah kayak lomba kerupuk.', 'Tengah, tengah!', 'Dapet satu!'],
   lestari: ['Pelan-pelan makannya, nanti keselek.', 'Aduh, kasihan, pucet banget.', 'Awas di belakangmu!'],
   bram: ['Semua jaga pintu!', 'Kerja bagus, terusin!', 'Jangan mundur dulu!'],
@@ -39,7 +39,7 @@ export const ZL = {
   ZS = { z1: ['Eh? Kok saya di sini?', 'Wah, kenyang.'], z2: ['Makasih ya, Kak.', 'Enak juga.'], z3: ['Maaf, saya kira kantin.', 'Udah kenyang.'], z4: ['Aduh, maaf ya.', 'Makasih kerupuknya.'], z5: ['Eh, udah malem ya?', 'Makasih, Mbak.'], z6: ['Mantap, kenyang.', 'Saya pulang dulu ya.'], bos: ['Nah. Gitu dong, dari tadi.'] };
 export const ZC = { // the small scenes in between
   buka: [['joko', 'Loh, belum pulang? Udah mau jam sembilan.'], ['me', 'Baru kelar, Pak. Ini juga nunggu ojek.'], ['joko', 'Coba lihat seberang. Dari tadi pada berdiri di gang, jalannya miring.'], ['me', 'Nungguin siapa, Pak?'], ['joko', 'Nggak tahu. Ditanya cuma jawab, laper.'], ['z1', 'Laper...'], ['me', 'Pak, mereka nyeberang.'], ['joko', 'Lewat zebra cross lagi. Sopan juga.'], ['rudi', 'Kak, saya kan jemput satu orang. Ini kok rombongan?'], ['joko', 'Nih, pegang ini dulu.'], ['me', 'Kerupuk, Pak?'], ['joko', 'Adanya itu. Lempar aja yang kenceng.']],
-  datang: { 1: [['rt', 'Ada apa ini ribut-ribut? Saya bawa warga!'], ['wati', 'Saya bawa rengginang, Pak RT!'], ['eko', 'Gue lagi main basket, denger rame-rame.']], 2: [['joko', 'Mundur, mundur! Semua masuk lobi!'], ['dimas', 'Woi, kita turun! Ada apaan sih?'], ['ratih', 'Aku bawa kerupuk satu plastik nih.'], ['ujang', 'Pakai galon ini. Kosong kok, enteng.']], 3: [['bram', 'Semua turun, jaga pintu. Itu yang paling gede lagi nyeberang.'], ['wulan', 'Tim 2 ikut!']] },
+  datang: { 1: [['rt', 'Ada apa ini ribut-ribut? Saya bawa warga!'], ['wati', 'Saya bawa rengginang, Pak RT!'], ['eko', 'Gue lagi main basket, denger rame-rame.']], 2: [['joko', 'Mundur, mundur! Semua masuk lobi!'], ['dimas', 'Woi, kita turun! Ada apaan sih?'], ['ratih', 'Aku bawa kerupuk satu plastik nih.'], ['ujang', 'Pakai galon ini. Kosong kok, enteng.']], 3: [['bram', 'Semua turun, jaga pintu. Itu yang paling gede lagi nyeberang.'], ['wulan', 'Divisi Human ikut!']] },
   tutup: [['rt', 'Sudah sepi. Warga aman?'], ['wati', 'Aman, Pak RT. Rengginangnya yang habis.'], ['dimas', 'Jadi mereka cuma laper doang?'], ['ratih', 'Ya kalau telat makan kan emang suka gitu.'], ['nur', 'Besok Ibu masak lebih. Kasihan, pucet-pucet begitu.'], ['bram', 'Mulai besok yang lembur wajib makan dulu. Saya serius ini.'], ['me', 'Mas Rudi, ojeknya masih jalan?'], ['rudi', 'Masih, Kak. Tapi lewat belakang aja ya.'], ['joko', 'Bawa kerupuknya. Siapa tahu di jalan ada lagi.']]
 };
 // who joins in which wave, and where they stand: at the gate, in the yard, in the lobby (some neighbours stay outside at the door)

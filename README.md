@@ -15,7 +15,7 @@ Ada sepuluh cerita. Tidak harus runtut: tekan **Pilih episode atau game** di lay
 | Senin | Yoghurt Nadine | Cari tahu siapa yang makan yoghurt di kulkas |
 | Selasa | Tamu Jam Satu | Ingat pesanan minum, atur kursi, pandu parkir |
 | Rabu | Wi-Fi Mati | Sambung kabel server, lacak sinyal |
-| Kamis | Tim 1 Lawan Tim 2 | Makan kerupuk, balap kelereng, tarik tambang |
+| Kamis | Divisi Business Lawan Divisi Human | Makan kerupuk, balap kelereng, tarik tambang |
 | Jumat | Sandal Ketuker | Bagi nasi kotak, pasangkan sandal |
 | Selasa malam | Lembur | Cari sumber suara, lempar kertas |
 | Rabu terakhir | Warkop Acil | Kejutan buat Pak Acil yang mau buka warung |

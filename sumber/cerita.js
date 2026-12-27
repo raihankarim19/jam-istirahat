@@ -31,7 +31,7 @@ const senin = {
     },
     {
       id: 'ganti', t: 'Pelakunya ngaku', d: 'Sepatu kulitnya bunyi tok tok tok.', s: [
-        { t: 'Ngobrol sama Pak Hendra', e: 'g1', p: 'bram', f: async C => { await C.ask('bram', 'Eh, {n}. Ada apa? Mukamu serius amat.', [['Pak, maaf, yoghurt di kulkas...', ['Yoghurt?', 'Oh. Yang stroberi itu? Enak ya. Beli di mana sih kantor?']], ['Bapak suka stroberi ya?', ['Suka. Tadi pagi ada di kulkas, saya kira jatah rapat.', 'Kenapa memangnya?']]]); await C.ask('bram', 'Kok kamu diam?', [['Itu punya orang, Pak. Ada namanya', ['Nama? Yang tulisannya Nadine itu?', 'Saya kira itu mereknya.']], ['Itu punya Nadine, Pak', ['Nadine yang Tim 2?', 'Aduh. Saya kira Nadine itu mereknya.']]]); await C.tell('bram', ['~geleng Malu saya. Pantesan enak, bukan jatah kantor.', 'Begini. Kamu turun ke Laswon, belikan gantinya ya. Ini uangnya. Jangan bilang siapa-siapa dulu.']); C.duit(50); C.stat('gaul', 5); } },
+        { t: 'Ngobrol sama Pak Hendra', e: 'g1', p: 'bram', f: async C => { await C.ask('bram', 'Eh, {n}. Ada apa? Mukamu serius amat.', [['Pak, maaf, yoghurt di kulkas...', ['Yoghurt?', 'Oh. Yang stroberi itu? Enak ya. Beli di mana sih kantor?']], ['Bapak suka stroberi ya?', ['Suka. Tadi pagi ada di kulkas, saya kira jatah rapat.', 'Kenapa memangnya?']]]); await C.ask('bram', 'Kok kamu diam?', [['Itu punya orang, Pak. Ada namanya', ['Nama? Yang tulisannya Nadine itu?', 'Saya kira itu mereknya.']], ['Itu punya Nadine, Pak', ['Nadine yang Divisi Human?', 'Aduh. Saya kira Nadine itu mereknya.']]]); await C.tell('bram', ['~geleng Malu saya. Pantesan enak, bukan jatah kantor.', 'Begini. Kamu turun ke Laswon, belikan gantinya ya. Ini uangnya. Jangan bilang siapa-siapa dulu.']); C.duit(50); C.stat('gaul', 5); } },
         ['Turun ke lantai 1 lewat lift', 'turun', [-4.8, 1.3, 7.4]], ['Lewat gerbang, tempel kartu akses', 'tap', [-9.7, 1.2, -8.8], 0, 1], ['Beli yoghurt stroberi di Laswon, toko biru di halaman', 'yoghurt', [13.2, 1.4, 24.35], 0, 1],
         { t: 'Taruh yoghurtnya di kulkas lantai 5', e: 'g5', p: [6.7, 1, -.6], a: ['Taruh', 'hand', 'Taruh yoghurt di kulkas'], r: 1.35, f: async C => { await C.kulkas(async () => { C.lepas(); await C.say('me', 'Lho. Kok isinya jadi lima?'); await C.say('me', 'Yang ini ada tulisannya. Maaf ya Nad, dari Zoel. Yang ini dari Maik.'); await C.say('me', 'Padahal bukan mereka yang makan.'); }); } },
         {
@@ -106,10 +106,10 @@ const rabu = {
             const Q = {
               tasya: ['Video gue sembilan puluh delapan persen, {p}. Sembilan puluh delapan. Terus putus.', [['Yah, ulang lagi dong', 'Jangan diomongin. Gue lagi pura-pura nggak inget.'], ['Pakai kuota HP aja', 'Kuota gue tinggal dua ratus mega. Itu juga buat pesen ojek.']]],
               nadine: ['Eh, mumpung nggak ada internet, akhirnya aku makan sambil lihat makanannya.', [['Enak kan?', '~ya Enak. Ternyata ini ada telurnya. Dari kemarin aku nggak sadar.'], ['Kerjaanmu gimana?', 'Aman. Sekali-sekali emailnya yang nungguin aku.']]],
-              yoga: ['Tadi sinyalnya penuh, terus ilang pelan-pelan. Mulainya dari arah ruang Tim 2.', [['Yakin dari sana?', 'Yakin. Gue lagi jalan bawa laptop, makin ke sana makin mati.'], ['Kok kamu tahu?', 'Gue lagi nggak ada kerjaan. Internetnya kan mati.']]],
+              yoga: ['Tadi sinyalnya penuh, terus ilang pelan-pelan. Mulainya dari arah ruang Divisi Human.', [['Yakin dari sana?', 'Yakin. Gue lagi jalan bawa laptop, makin ke sana makin mati.'], ['Kok kamu tahu?', 'Gue lagi nggak ada kerjaan. Internetnya kan mati.']]],
               ratih: ['Aku lagi kirim absen, {p}. Tulisannya, Anda belum hadir. Padahal aku di sini lho.', [['Difoto aja buat bukti', 'Udah. Fotonya nggak bisa dikirim juga.'], ['Berarti bisa pulang dong', '~ketawa Jangan bikin aku mikir yang nggak-nggak.']]],
               lestari: ['Dulu nggak ada Wi-Fi juga suratnya sampai, Nak. Naik tangga orangnya.', [['Ibu nggak kena dong', 'Kena. Ibu lagi nonton resep, pas bagian bumbunya.'], ['Kuat ya orang dulu', '~ketawa Kuat betisnya.']]]
-            }[n]; await C.ask(n, Q[0], Q[1]); if (n === 'yoga') C.catat('Yoga', 'Sinyalnya hilang mulai dari arah ruang Tim 2.', 1);
+            }[n]; await C.ask(n, Q[0], Q[1]); if (n === 'yoga') C.catat('Yoga', 'Sinyalnya hilang mulai dari arah ruang Divisi Human.', 1);
           }
         }]
     },
@@ -138,43 +138,43 @@ const rabu = {
 };
 // ------------------------------------------------------------------ Thursday
 const kamis = {
-  id: 'lomba', hari: 'Kamis', t: 'Tim 1 Lawan Tim 2', d: 'Tiga lomba, satu piala dari kaleng biskuit.', jam: [720, 790],
+  id: 'lomba', hari: 'Kamis', t: 'Divisi Business Lawan Divisi Human', d: 'Tiga lomba, satu piala dari kaleng biskuit.', jam: [720, 790],
   cast: { wulan: { pos: [0, 16.4, PI] }, gilang: { pos: [-1.6, 14.6, 1.2] }, nadine: { pos: [-1.9, 17.6, 2.2] }, tasya: { pos: [-1.5, 19.2, 2.6], ps: 'phone' }, lestari: { pos: [2.0, 18.6, -2.4] }, bram: { pos: [2.1, 16.6, -2.0] } },
   mis: [
     {
       id: 'daftar', t: 'Daftar dulu', d: 'Mbak Wulan udah bawa peluit dari rumah.', ulang: S => { S.tanya = []; S.skor = null; }, s: [
-        { t: 'Ke ruang Tim 2, cari Mbak Wulan', e: 'd1', p: 'wulan', f: async C => { await C.ask('wulan', 'Nah, ini dia wakil Tim 1! Sendirian aja? Yang lain takut ya?', [['Lagi pada makan, Mbak', 'Alasan. Tim 2 udah pemanasan dari jam sebelas.'], ['Aku aja cukup', '~ketawa Waduh. Gilang, denger tuh!']]); await C.tell('wulan', ['@gilang Santai. Kita lihat aja di lapangan.', '@gilang Lapangannya ini sih. Karpet.', 'Ada tiga lomba. Makan kerupuk, bawa kelereng, sama tarik tambang.', 'Buat tarik tambang kamu butuh dua orang lagi. Ajak gih, mumpung belum pada ngantuk.']); } },
+        { t: 'Ke ruang Divisi Human, cari Mbak Wulan', e: 'd1', p: 'wulan', f: async C => { await C.ask('wulan', 'Nah, ini dia wakil Divisi Business! Sendirian aja? Yang lain takut ya?', [['Lagi pada makan, Mbak', 'Alasan. Divisi Human udah pemanasan dari jam sebelas.'], ['Aku aja cukup', '~ketawa Waduh. Gilang, denger tuh!']]); await C.tell('wulan', ['@gilang Santai. Kita lihat aja di lapangan.', '@gilang Lapangannya ini sih. Karpet.', 'Ada tiga lomba. Makan kerupuk, bawa kelereng, sama tarik tambang.', 'Buat tarik tambang kamu butuh dua orang lagi. Ajak gih, mumpung belum pada ngantuk.']); } },
         {
-          t: 'Ajak dua orang buat Tim 1', e: 'd2', any: ['dimas', 'ratih', 'yoga', 'kevin'], key: 'tanya', n: 2, fx: async (C, n) => {
+          t: 'Ajak dua orang buat Divisi Business', e: 'd2', any: ['dimas', 'ratih', 'yoga', 'kevin'], key: 'tanya', n: 2, fx: async (C, n) => {
             const Q = {
               dimas: ['Tarik tambang? Gue? Lo udah lihat badan gue belum?', [['Justru itu, berat', ['Oh, jadi pemberat gitu ya.', '~ya Ya udah. Gue terima, soalnya bener.']], ['Hadiahnya martabak', 'Dari tadi kek ngomongnya. Yuk.']]],
               ratih: ['Lomba ya? Dulu aku atlet lho. Atlet angkat galon.', [['Beneran?', 'Beneran. Di kosan. Lantai tiga, nggak ada lift.'], ['Pas banget, ayo', '~ya Oke. Bentar, aku ganti sepatu datar dulu.']]],
-              yoga: ['Secara hitungan, Tim 2 menang tiga kilo per orang.', [['Terus gimana dong?', 'Ya kita curi start. Eh, bukan. Kita atur napas.'], ['Ikut nggak nih?', '~ya Ikut. Gue penasaran hitungan gue bener apa nggak.']]],
+              yoga: ['Secara hitungan, Divisi Human menang tiga kilo per orang.', [['Terus gimana dong?', 'Ya kita curi start. Eh, bukan. Kita atur napas.'], ['Ikut nggak nih?', '~ya Ikut. Gue penasaran hitungan gue bener apa nggak.']]],
               kevin: ['Aku boleh ikut, Kak? Aku kan magang.', [['Boleh lah', '~tepuk Yes! Ini masuk laporan magang nggak ya, Kak?'], ['Kamu kuat nggak?', 'Kuat, Kak. Aku tiap hari bawa laptop yang tebel itu.']]]
             }[n]; await C.ask(n, Q[0], Q[1]); C.tim(n);
           }
         },
-        { t: 'Balik ke Mbak Wulan, lombanya mulai', e: 'd3', p: 'wulan', f: async C => { await C.ask('wulan', 'Lengkap? Oke. Aturannya satu, nggak boleh ngambek.', [['Siap', '~ya Bagus. Yang ngambek bersihin karpet.'], ['Kalau Tim 2 yang ngambek?', 'Tim 2 nggak pernah ngambek. Tim 2 cuma mencatat.']]); } }]
+        { t: 'Balik ke Mbak Wulan, lombanya mulai', e: 'd3', p: 'wulan', f: async C => { await C.ask('wulan', 'Lengkap? Oke. Aturannya satu, nggak boleh ngambek.', [['Siap', '~ya Bagus. Yang ngambek bersihin karpet.'], ['Kalau Divisi Human yang ngambek?', 'Divisi Human nggak pernah ngambek. Divisi Human cuma mencatat.']]); } }]
     },
     {
       id: 'l1', t: 'Lomba makan kerupuk', d: 'Tangan di belakang. Kerupuknya yang nggak bisa diam.', s: [
-        { t: 'Mulai lomba makan kerupuk', e: 'k1', p: [0, 1.2, 14.6], a: ['Mulai', 'kr', 'Mulai lomba kerupuk'], r: 2.6, f: async C => { await C.tell('gilang', 'Gue sengaja nggak sarapan. Buat momen ini.'); const m = await C.game.kerupuk(); C.nilai(m); await C.tell('wulan', m ? ['Selesai! Tim 1 duluan!', '@gilang Punya gue talinya muter terus, sumpah.'] : ['Selesai! Tim 2 menang!', '@gilang Mmf. Makasih. Mmf.']); } }]
+        { t: 'Mulai lomba makan kerupuk', e: 'k1', p: [0, 1.2, 14.6], a: ['Mulai', 'kr', 'Mulai lomba kerupuk'], r: 2.6, f: async C => { await C.tell('gilang', 'Gue sengaja nggak sarapan. Buat momen ini.'); const m = await C.game.kerupuk(); C.nilai(m); await C.tell('wulan', m ? ['Selesai! Divisi Business duluan!', '@gilang Punya gue talinya muter terus, sumpah.'] : ['Selesai! Divisi Human menang!', '@gilang Mmf. Makasih. Mmf.']); } }]
     },
     {
       id: 'l2', t: 'Lomba kelereng', d: 'Jalannya pelan, tapi jangan pelan-pelan amat.', s: [
-        { t: 'Mulai lomba kelereng', e: 'k2', p: [0, 1.2, 12.2], a: ['Mulai', 'star', 'Mulai lomba kelereng'], r: 2.6, f: async C => { await C.ask('wulan', 'Sendoknya dipegang, jangan digigit. Tahun lalu ada yang ketelen. Sendoknya, bukan kelerengnya.', [['Hah, serius?', '~ketawa Nggak lah. Percaya aja kamu.'], ['Siap, Mbak', 'Satu, dua...']]); const m = await C.game.kelereng(); C.nilai(m); await C.tell('wulan', m ? ['Masuk! Kelerengnya masih di sendok! Tim 1!', '@nadine Yah, Tim 2 gimana sih.'] : ['Jatuh! Poin buat Tim 2!', '@nadine Yeay! Eh, maaf. Kamu bagus kok tadi.']); } }]
+        { t: 'Mulai lomba kelereng', e: 'k2', p: [0, 1.2, 12.2], a: ['Mulai', 'star', 'Mulai lomba kelereng'], r: 2.6, f: async C => { await C.ask('wulan', 'Sendoknya dipegang, jangan digigit. Tahun lalu ada yang ketelen. Sendoknya, bukan kelerengnya.', [['Hah, serius?', '~ketawa Nggak lah. Percaya aja kamu.'], ['Siap, Mbak', 'Satu, dua...']]); const m = await C.game.kelereng(); C.nilai(m); await C.tell('wulan', m ? ['Masuk! Kelerengnya masih di sendok! Divisi Business!', '@nadine Yah, Divisi Human gimana sih.'] : ['Jatuh! Poin buat Divisi Human!', '@nadine Yeay! Eh, maaf. Kamu bagus kok tadi.']); } }]
     },
     {
       id: 'l3', t: 'Tarik tambang', d: 'Tiga lawan tiga. Yang kalah beresin talinya.', s: [
-        { t: 'Mulai tarik tambang', e: 'k3', p: [0, 1.2, 15.4], a: ['Mulai', 'star', 'Mulai tarik tambang'], r: 2.8, f: async C => { await C.tell('wulan', ['Pegang talinya. Jangan ada yang ngagetin.', '@bram Saya wasit ya. Netral.', '@lestari Pak, itu tangannya megang tali Tim 1.', '@bram Oh. Refleks.']); const m = await C.game.tambang(); C.nilai(m); await C.tell('wulan', m ? ['Tim 1 menang! Ya ampun, karpetnya sampai keangkat.', '@gilang Tangan gue panas. Tapi seru.'] : ['Tim 2 menang! Karpetnya aman, harga diri Tim 1 yang nggak.', '@gilang Makasih ya, udah mau kalah.']); } },
+        { t: 'Mulai tarik tambang', e: 'k3', p: [0, 1.2, 15.4], a: ['Mulai', 'star', 'Mulai tarik tambang'], r: 2.8, f: async C => { await C.tell('wulan', ['Pegang talinya. Jangan ada yang ngagetin.', '@bram Saya wasit ya. Netral.', '@lestari Pak, itu tangannya megang tali Divisi Business.', '@bram Oh. Refleks.']); const m = await C.game.tambang(); C.nilai(m); await C.tell('wulan', m ? ['Divisi Business menang! Ya ampun, karpetnya sampai keangkat.', '@gilang Tangan gue panas. Tapi seru.'] : ['Divisi Human menang! Karpetnya aman, harga diri Divisi Business yang nggak.', '@gilang Makasih ya, udah mau kalah.']); } },
         {
           t: 'Lihat hasilnya', e: 'k4', p: 'wulan', f: async C => {
-            const s = C.S.skor || [0, 0], w = s[0] > s[1]; if (w) C.ach('lomba'); await C.tell('wulan', w ? ['Oke, hasil akhir. Pialanya jatuh ke... Tim 1!', '@bram ~tepuk Saya bangga. Saya taruh di meja saya ya.', '@lestari Itu kaleng biskuit Ibu, Pak. Nanti dibalikin.'] : ['Oke, hasil akhir. Pialanya jatuh ke... Tim 2!', '@nadine ~tepuk Yeay! Taruh di meja aku!', '@lestari Itu kaleng biskuit Ibu lho. Nanti dibalikin ya.']);
+            const s = C.S.skor || [0, 0], w = s[0] > s[1]; if (w) C.ach('lomba'); await C.tell('wulan', w ? ['Oke, hasil akhir. Pialanya jatuh ke... Divisi Business!', '@bram ~tepuk Saya bangga. Saya taruh di meja saya ya.', '@lestari Itu kaleng biskuit Ibu, Pak. Nanti dibalikin.'] : ['Oke, hasil akhir. Pialanya jatuh ke... Divisi Human!', '@nadine ~tepuk Yeay! Taruh di meja aku!', '@lestari Itu kaleng biskuit Ibu lho. Nanti dibalikin ya.']);
             await C.ask('wulan', 'Yang menang dan yang kalah sama-sama dapat martabak. Udah di pantry, masih anget.', [['Terus ngapain tanding?', '~ketawa Biar laper.'], ['Yang cokelat ada?', 'Ada. Buruan, Zoel udah jalan duluan tuh.']]); C.stat('gaul', 12); C.stat('kenyang', 10);
           }
         }]
     }],
-  tamat: S => (S.skor && S.skor[0] > S.skor[1]) ? `Tim 1 menang ${S.skor[0]} lawan ${S.skor[1]}. Pialanya dipajang sehari, terus dipinjam lagi buat naruh biskuit.` : 'Tim 2 yang bawa piala tahun ini. Tim 1 dapat martabak yang cokelatnya lebih banyak, jadi impas.'
+  tamat: S => (S.skor && S.skor[0] > S.skor[1]) ? `Divisi Business menang ${S.skor[0]} lawan ${S.skor[1]}. Pialanya dipajang sehari, terus dipinjam lagi buat naruh biskuit.` : 'Divisi Human yang bawa piala tahun ini. Divisi Business dapat martabak yang cokelatnya lebih banyak, jadi impas.'
 };
 // ------------------------------------------------------------------ Friday
 const jumat = {
