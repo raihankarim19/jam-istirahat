@@ -1,0 +1,2 @@
+// What is said aloud when the written line holds a number that changes: the number is read on screen, the voice stays natural.
+export const lisan = t => t.replace(/^Totalnya .*?, Kak\./, 'Totalnya segini ya, Kak.').replace(/^Saldonya kurang .*?, Kak\./, 'Saldonya kurang, Kak.').replace(/^Di dompet tinggal .*$/, 'Uang di dompet tinggal segini.').replace(/^Dapat \d+\. Rekorku masih \d+\.$/, 'Rekorku masih lebih tinggi.').replace(/^Dapat \d+\. /, '');
