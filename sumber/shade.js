@@ -2,7 +2,7 @@
 // analytic body occlusion, box-projected reflections and the planar floor mirror.
 import * as T from 'three';
 export const G = {
-  uDay: { value: new T.Color(1, 1, 1) }, uLamp: { value: new T.Color(1, 1, 1) },
+  uDay: { value: new T.Color(1, 1, 1) }, uLamp: { value: new T.Color(1, 1, 1) }, uPadam: { value: 0 },
   uLM: { value: null }, uLM2: { value: null }, uLMR: { value: new T.Vector2(4, 4) },
   uSph: { value: Array.from({ length: 20 }, () => new T.Vector4(0, -50, 0, 0)) },
   uRefl: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uReflOn: { value: 0 }, uReflM: { value: new T.Matrix4() },

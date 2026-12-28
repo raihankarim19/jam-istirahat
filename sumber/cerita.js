@@ -400,4 +400,59 @@ const tanding = {
     }],
   tamat: S => S.skor && S.skor2 ? 'Kamu menang dua-duanya. Di buku utang Bu Nur ada nama baru: Pak Hendra, juara RT.' : S.skor || S.skor2 ? 'Menang satu, kalah satu. Di buku utang Bu Nur ada nama baru: Pak Hendra, juara RT.' : 'Kamu kalah dua-duanya, tapi yang ditulis di buku utang Bu Nur malah Pak Hendra, juara RT.'
 };
-export const CH = [senin, selasa, rabu, kamis, jumat, malam, acil, galon, empang, tanding];
+// ------------------------------------------------------------------ the evening the building went dark
+// Pram drinks from the bottle at the very back. The fight itself lives in telang.js; the words are here and there.
+const TG = o => C => C.telang.siapkan(o), LPJ = [4.75, 1.45, 42.0];
+const jamu = {
+  id: 'jamu', hari: 'Kamis sore', t: 'Botol Paling Belakang', d: 'Kopi habis, jadi Pram beli jamu di depan kantor. Ada satu botol yang jangan diminum.', tod: 'sore', jam: [1030, 1150], butuh: [1], pemain: 'raka', muat: C => C.telang.muat(),
+  cast: { lestari: 0, nadine: 0, tasya: 0, wulan: 0, gilang: 0, yoga: 0, bram: 0, tamu2: 0, tamu3: 0, salim: 0, kevin: { pos: [-17.6, 2.35, 2.6] }, dimas: { seat: 36 }, joko: { pos: [3.25, 42.35, .75], lv: 1 } },
+  mis: [
+    {
+      id: 'ngantuk', t: 'Kopi habis', d: 'Jam lima lewat. Revisinya belum kelar, matanya udah duluan.', s: [
+        { t: 'Minta kopi ke Pak Acil di pantry', e: 'y1', p: 'ujang', f: async C => {
+          await C.ask('ujang', 'Kopi, {s}? Habis. Dari jam tiga saya udah ngerok dasar toplesnya.', [['Setetes juga nggak ada?', ['Ada sih. Tapi itu air cucian gelasnya, {s}.', '~geleng Saya nggak tega.']], ['Revisi saya belum kelar, Pak', ['Yang dari kemarin itu? Revisi lima?', '@me Tujuh, Pak.', 'Waduh. Itu mah bukan revisi lagi. Itu cicilan.']]]);
+          await C.tell('ratih', ['{p}, matamu udah tinggal segaris.', 'Di depan ada mbok jamu tuh, sebelah pos Pak Joko. Sepedanya hijau.', 'Minum yang anget gih, daripada ketiduran di keyboard.']); } },
+        { t: 'Cek revisi sebentar, Maik manggil dari mejamu', e: 'y2', p: 'kevin', f: async C => {
+          await C.tell('kevin', ['Kak, ini aneh deh.', 'Tadi di folder ada tujuh file revisi. Aku tinggal ke toilet, balik-balik jadi delapan.']);
+          await C.ask('kevin', 'Yang baru namanya "revisi 8 final banget". Yang bikin namanya Lembur. Kakak kenal?', [['Salah ketik kali', ['Fotonya kosong, Kak. Jabatannya juga kosong.', 'Yang ada cuma tahun masuknya. Dua ribu sembilan.']], ['Orang lantai berapa itu?', ['Nggak ditulis, Kak.', 'Tapi cutinya masih utuh semua. Dari dua ribu sembilan.']]]);
+          C.U.dlgClose(); C.telang.kedip(1.6); await C.wait(1500);
+          await C.tell('kevin', ['Tuh. Lampunya juga kedip-kedip dari tadi.', 'Kakak beli jamu aja dulu, aku tungguin di sini. Tapi jangan lama-lama ya, Kak.']); } }]
+    },
+    {
+      id: 'mbok', t: 'Mbok jamu depan kantor', d: 'Sebelah pos Pak Joko. Sepedanya hijau, botolnya banyak.', s: [
+        { t: 'Turun ke lantai 1 lewat lift', e: 'turun', p: [-4.8, 1.3, 7.4], siap: TG({ lapak: true, malam: 0, hero: 0, joko: 1 }) }, ['Lewat gerbang, tempel kartu akses', 'tap', [-9.7, 1.2, -8.8], 0, 1],
+        { t: 'Ada tamu di lobi, dari tadi muter-muter', e: 'y5', p: 'tamu1', lv: 1, f: async C => { await C.ask('tamu1', 'Permisi, Dik. Kalau mau ke lantai delapan lewat mana ya?', [['Lift sebelah sana, Pak', ['Oh, iya. Tadi siang juga dibilangin begitu.', 'Tapi kalau saya pencet, lampunya nggak nyala.']], ['Bapak dari siang belum ketemu?', ['Belum. Nggak apa-apa, saya udah biasa nunggu.', 'Dulu malah lebih lama.']]]); } },
+        { t: 'Samperin mbok jamu di depan, sebelah pos', e: 'y6', p: LPJ, near: 2.0, lv: 1, siap: TG({ lapak: true, joko: 1 }), f: async C => {
+          await C.kit.spot(4.75, 42.0, -.12, .4); await C.tell('darmi', ['Monggo, Le.', 'Wah, matanya tinggal separuh.']);
+          await C.ask('darmi', 'Mau yang manis, apa yang bikin melek?', [['Yang bikin melek, Mbok', ['~ya Nah, itu baru jamu.', 'Yang manis itu buat orang yang kerjanya udah selesai.']], ['Yang nggak pahit ada?', ['Ada. Namanya es teh.', 'Tapi Mbok ndak jual.']]]);
+          await C.tell('joko', ['Mbok, saya pegal linu satu ya. Dari pagi berdiri terus.', '@darmi Sek, Pak Joko dulu. Kasihan, dengkulnya bunyi.', '@darmi Kamu ambil sendiri ndak apa-apa, Le. Botolnya bebas, mau yang mana aja.', '@darmi Pokoknya inget pesen Mbok.']);
+          C.U.dlgClose(); await C.telang.klakson(); await C.tell('darmi', '...yang paling belakang itu.'); await C.say('me', 'Yang paling belakang. Siap, Mbok.'); } },
+        { t: 'Ambil botol yang paling belakang', e: 'y7', p: [5.1, 1.25, 43.0], a: ['Ambil', 'hand', 'Ambil botol'], r: 2.2, lv: 1, siap: TG({ lapak: true, joko: 1 }), f: async C => { await C.telang.ambil(); C.stat('energi', 30); } }]
+    },
+    {
+      id: 'jaga', t: 'Buat yang jaga malam', d: 'Mbok Darmi ngelihatin botolnya. Terus ngelihatin kamu.', s: [
+        { t: 'Jawab Mbok Darmi', e: 'y8', p: LPJ, a: ['Jawab', 'chat', 'Jawab Mbok Darmi'], r: 2.4, lv: 1, siap: TG({ lapak: true, malam: 0, hero: 0, joko: 1 }), f: async C => { if (!await C.telang.malam()) return false; C.stat('wibawa', 10); C.stat('kenyang', -20); } }]
+    },
+    {
+      id: 'suapin', t: 'Belum makan dari 2009', d: 'Yang begini nggak bisa dipukul, kata Mbok. Bisanya disuapin.', s: [
+        { t: 'Cari makanan di gerobak Mang Udin', e: 'y9', p: [11.0, 1.2, 11.7], near: 2.0, lv: 1, siap: TG({ lapak: true, malam: 1, hero: 1, bos: true, joko: 1 }), f: async C => {
+          const u = C.npcs.udin; C.g.talkShot(u); C.sapa('udin'); await C.tell('udin', ['Waduh. Mau pentas di mana, {s}?', '@me Pentol, Mang. Yang banyak. Buat orang yang belum makan dari dua ribu sembilan.', 'Dua ribu sembilan?', 'Itu mah sekalian pancinya aja.']);
+          await C.ask('udin', 'Sambelnya gimana?', [['Dipisah, Mang', ['~ya Siap. Kecapnya saya banyakin, biar ada manis-manisnya.']], ['Campur aja', ['~ketawa Berani. Kalau nanti dia nangis, bilang aja karena pedes.']]]); C.U.dlgClose(); await C.telang.bawaPanci(true); C.duit(-20); } },
+        { t: 'Bawa pancinya ke Si Lembur', e: 'y10', p: [8.4, 1.5, 40.8], near: 2.0, lv: 1, siap: async C => { await C.telang.siapkan({ lapak: true, malam: 1, hero: 1, bos: true, joko: 1 }); await C.telang.bawaPanci(true); }, f: async C => { await C.telang.suapin(); C.stat('gaul', 20); } },
+        { t: 'Balik ke Mbok Darmi', e: 'y11', p: LPJ, near: 1.7, lv: 1, siap: TG({ lapak: true, malam: 1, hero: 1, joko: 1 }), f: async C => { await C.telang.balik(); C.stat('kenyang', -25); } }]
+    },
+    {
+      id: 'siapa', t: 'Mbok yang mana?', d: 'Lampunya nyala lagi. Sepeda hijaunya udah nggak ada.', s: [
+        { t: 'Tanya Pak Joko', e: 'y12', p: 'joko', lv: 1, siap: TG({ lapak: false, malam: 2, hero: 0, joko: 1 }), f: async C => {
+          await C.ask('joko', 'Mbok jamu, {s}? Mbok jamu yang mana?', [['Yang tadi Bapak pesen pegal linu', ['Lho.', 'Iya ya. Kok dengkul saya enakan.', 'Tapi saya nggak inget minum apa.']], ['Yang sepedanya hijau, Pak', ['Saya jaga di sini dari dua ribu sebelas, {s}. Belum pernah ada sepeda hijau.', 'Adanya sepeda Maik. Itu merah, bannya kempes.']]]);
+          await C.tell('joko', ['Tapi satpam yang lama pernah cerita sih.', 'Kalau ada yang lemburnya kelewatan, suka ada mbok jamu mampir di depan.', 'Saya kira itu cuma biar orang cepet pulang.']); } },
+        ['Balik ke lantai 5, beresin tas', 'lantai5', [-13.2, 1.3, -7.2], 0, 1],
+        { t: 'Zoel sama Maik nungguin di mejamu', e: 'y14', p: 'kevin', siap: C => { C.telang.siapkan({ lapak: false, malam: 2, hero: 0 }); C.muncul('dimas', -16.3, 1.6, -1.2, 5); }, f: async C => {
+          await C.tell('dimas', ['Eh, lo dari mana aja? Lo ketinggalan.', 'Tadi mati lampu. Terus di depan ada orang berantem sama kertas. Tangannya nyala, biru gitu.', 'Gue bilang ke Maik, itu Pram bukan sih?', '@kevin Kartu aksesnya sih tulisannya Pram, Kak.', 'Pram mana bisa nonjok. Buka tutup saus aja dia minta tolong.']);
+          await C.ask('dimas', 'Bukan lo kan?', [['Bukan lah', ['~ya Nah. Udah gue bilang.', '@kevin Kak. Lidah Kakak biru.']], ['Kalau itu aku gimana?', ['~ketawa Iya, iya. Gue juga pahlawan, cuma lagi cuti.', '@kevin Kak. Lidah Kakak biru.']]]);
+          await C.tell('dimas', ['Hah? Mana?', '@me Habis makan permen.', '@kevin Permen jahe kan nggak biru, Kak.']); } },
+        { t: 'Lihat ke mejamu', e: 'y15', p: [-19.0, 1.1, 1.5], a: ['Lihat', 'eye', 'Lihat meja'], r: 1.9, f: async C => { await C.telang.sisa(); C.stat('energi', 20); } }]
+    }],
+  tamat: S => (S.inv?.acc ? 'Revisi Pak Anwar akhirnya di-ACC, telat belasan tahun.' : 'Pak Anwar akhirnya pulang, revisinya dilihat besok.') + ' Besok siangnya dia di lobi lagi, tapi sekarang bawa bekal. ' + (S.inv?.laci ? 'Botolnya kamu simpan di laci paling belakang.' : 'Botolnya kamu simpan di tas. Buat jaga-jaga.')
+};
+export const CH = [senin, selasa, rabu, kamis, jumat, malam, acil, galon, empang, tanding, jamu];

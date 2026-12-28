@@ -8,7 +8,7 @@ Game 3D tentang jam istirahat di kantor. Hangatkan bekal, seduh kopi, naik turun
 
 ## Isi game
 
-Ada sepuluh cerita. Tidak harus runtut: tekan **Pilih episode atau game** di layar depan, lalu mulai dari mana saja.
+Ada sebelas cerita. Tidak harus runtut: tekan **Pilih episode atau game** di layar depan, lalu mulai dari mana saja.
 
 | Hari | Cerita | Yang dilakukan |
 |---|---|---|
@@ -22,8 +22,11 @@ Ada sepuluh cerita. Tidak harus runtut: tekan **Pilih episode atau game** di lay
 | Senin berikutnya | Adu Galon | Galon habis, Nisa dan Zoel ribut, lalu angkat galon bareng |
 | Selasa berikutnya | Titip Empang | Pinjam motor, ambil soto, antar tanpa menumpahkan kuahnya |
 | Jumat sore | Tanding Sore | Basket lawan Zoel, bulu tangkis lawan Pak Hendra, yang kalah traktir |
+| Kamis sore | Botol Paling Belakang | Pram minum jamu telang yang salah, berubah jadi Manusia Telang, lalu melawan revisi yang turun dari lantai lima |
 
 **Malam zombie.** Orang-orang yang telat makan menyeberang dari jalan depan, masuk lewat gerbang, lalu mendorong sampai ke lobi. Warga sebelah, penjual kantin, dan satu kantor ikut menahan. Senjatanya kerupuk, APAR, dan galon kosong. Tidak ada darah, cuma orang lapar.
+
+**Manusia Telang.** Pertarungan dari cerita Botol Paling Belakang juga bisa dimainkan langsung. Satu tombol pukul, tiga jurus biru muda, tiga gelombang kertas revisi, lalu Si Lembur yang bawa cap sebesar meja. Dia tidak bisa dikalahkan, cuma bisa disuruh duduk.
 
 **Empat belas permainan** juga bisa dimainkan langsung: naik motor keliling, antar pesanan, adu basket, bulu tangkis, kasih makan ikan, adu galon, tarik tambang, makan kerupuk, bawa kelereng, lempar kertas, pesanan minum, kabel server, pandu parkir, dan pasangkan sandal.
 
@@ -38,6 +41,7 @@ Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, 
 | Kamera | Geser jempol kanan, juga saat ngobrol | Tarik mouse |
 | Aksi | Tombol kuning | E |
 | Motor | Tuas kiri untuk gas, rem, dan belok | W, S, A, D |
+| Manusia Telang | Tombol biru | E pukul, Q sembur, R lari, T tumpah ruah |
 
 Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 53 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
 
