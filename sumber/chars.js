@@ -87,6 +87,12 @@ export class Actor {
     q3.copy(this.wq[p]).invert().multiply(wa); qb.fromArray(this.q, a * 4).slerp(q3, w).toArray(this.q, a * 4); q3.copy(wa).invert().multiply(wf); qb.fromArray(this.q, f * 4).slerp(q3, w).toArray(this.q, f * 4);
     if (keep) { this.fk(a); this.fk(f); q3.copy(this.wq[f]).invert().multiply(hw); q3.toArray(this.q, h * 4); }
   }
+  // hips on the beat, knees loose, feet planted. n goes up by pi with every beat
+  joged(n, w = 1) {
+    const b = this.bones[0], S = this.S, s = Math.sin(n), c = Math.cos(n * 2), y = Math.sin(n + .6); b.position.x += s * .095 * S * w; b.position.y -= (.065 + .04 * c) * S * w; this.mul(0, Z, -s * .20 * w); this.mul(0, Y, y * .36 * w);
+    this.mul(IX.spine1, Z, s * .30 * w); this.mul(IX.spine1, Y, -y * .40 * w); this.mul(IX.neck, Z, -s * .13 * w); this.mul(IX.head, X, .08 * c * w);
+    for (const [k, g] of [['L', 1], ['R', -1]]) { for (const i of [0, IX.spine]) this.fk(i); const a = IX['upleg' + k], f = IX['leg' + k], h = IX['foot' + k]; this.fk(a); this.fk(f); this.fk(h); this.ik(IX.spine, a, f, h, V(this.J[h].x * 1.45, this.J[h].y, this.J[h].z), w, V(g * .30, .1, 1), true); }
+  }
   want() { // which full-body clip should be playing
     if (this.dance > .5 || this.danceT > .5) return this.dk || 'dance'; if (this.sitT > .5) return this.sitK || (this.table ? 'sitT' : 'sitC');
     if (this.speed > .1) return 'loco'; if (this.pose) return this.pose; if (this.talking) return this.tkC; if (this.listen) return 'listen'; return this.idleC;
@@ -125,6 +131,7 @@ export class Actor {
     // legs when seated: keep the captured stance but plant the feet for this seat height
     if (s > .02) for (const [k, g] of [['L', 1], ['R', -1]]) { const a = IX['upleg' + k], f = IX['leg' + k], h = IX['foot' + k]; for (const i of [0, IX.spine]) this.fk(i); this.fk(a); this.fk(f); this.fk(h); const ft = this.wp[h], hi = this.seatH > .6; t6.set(cl(Math.abs(ft.x), .07, this.kn || .16) * g, (hi ? this.seatH - .47 : 0) + this.J[h].y, hi ? .30 : cl(ft.z, .30, .46)); if (this.kaki) t6.copy(this.kaki[k]); this.ik(IX.spine, a, f, h, t6.clone(), s, t5.set(g * .12, .5, 1).clone(), true); this.fk(f); q3.copy(this.wq[f]).invert(); q2.setFromAxisAngle(Y, g * .14); q3.multiply(q2); qb.fromArray(q, h * 4).slerp(q3, s).toArray(q, h * 4); this.setQ(IX['toe' + k], X, 0, s); }
     if (jg > .02) for (const [k, g] of [['L', 1], ['R', -1]]) { for (const i of [0, IX.spine]) this.fk(i); const a = IX['upleg' + k], f = IX['leg' + k], h = IX['foot' + k]; this.fk(a); this.fk(f); this.fk(h); this.ik(IX.spine, a, f, h, V(this.J[h].x * 1.25, this.J[h].y, this.J[h].z + g * .09 * S), Math.min(1, jg * 4), V(g * .28, .1, 1), true); }
+    this.gyw = damp(this.gyw || 0, this.nada == null ? 0 : 1, 7, dt); if (this.nada != null) this.gyn = this.nada; if (this.gyw > .01 && s < .1) this.joged(this.gyn, this.gyw);
     // arms
     for (let i = 0; i <= IX.head; i++) this.fk(i);
     for (const [k, sg] of [['L', 1], ['R', -1]]) {
@@ -143,23 +150,38 @@ export class Actor {
     this.mr = damp(this.mr, this.miring, 6, dt); this.root.rotation.set(this.mr, this.yaw, this.gl || 0);
   }
 }
-// someone who skipped lunch: the same bones, a cheaper body, a crooked walk
+// where the hands go while dancing: thumbs in front, both up in the air, or one after the other
+export const lambaian = (n, sg, kk, gaya, o = V()) => gaya === 0 ? o.set(sg * .19 + .13 * Math.sin(n), (1.22 + .09 * Math.sin(n * 2 + sg)) * kk, .40) : gaya === 1 ? o.set(sg * .22 + .17 * Math.sin(n), (1.74 + .05 * Math.cos(n * 2)) * kk, .12) : o.set(sg * .27, (1.12 + .46 * Math.max(0, Math.sin(n + (sg > 0 ? Math.PI : 0)))) * kk, .34);
+// someone who skipped lunch: the same bones, a cheaper body, a crooked walk. Besides walking and grabbing they can be knocked
+// into the air, frozen, set dancing, and driven round in circles by too much chilli
 export class Zombi extends Actor {
-  constructor(id, rec) { super(id, {}, { rec, ringan: 1 }); this.zom = 1; this.k = Math.random() * 9; this.sk = 1; this.hidup = false; this.sembuh = this.jatuh = this.ser = this.kaget = 0; }
+  constructor(id, rec) { super(id, {}, { rec, ringan: 1 }); this.zom = 1; this.k = Math.random() * 9; this.sk = 1; this.hidup = false; this.sembuh = this.ser = this.kaget = 0; this.pulih(); }
   besar(s) { this.sk = s; this.root.scale.setScalar(s); }
   mul_(r, g, b) { this.far.material.uniforms.uT.value.set(r, g, b); }
   lod() { }
+  pulih() { this.ud = 0; this.ty = this.tv = this.tp = this.tw = this.rb = 0; this.beku = this.pedas = 0; this.joget = 0; this.jw = this.pw = 0; this.sd = 0; this.putar = 0; this.dx = this.dz = this.kil = 0; }
+  // up in the air: turns over in flight, bounces once, lies there for a moment and gets up again
+  terbang(v, arah = 1) { this.ud = 1; this.tv = v; this.ty = Math.max(.01, this.ty); this.tw = arah * (4.5 + Math.random() * 5.5); this.rb = 0; this.ser = 0; }
+  udara(dt) {
+    if (this.ud === 1) { this.tv -= 11.5 * dt; this.ty += this.tv * dt; this.tp += this.tw * dt; if (this.ty <= 0 && this.tv < 0) { this.ty = 0; if (this.tv < -3) { this.tv *= -.36; this.tw *= .45; return 'pantul'; } this.ud = 2; this.rb = 0; this.tj = Math.round((this.tp - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2; return 'jatuh'; } }
+    else if (this.ud === 2) { this.rb += dt; const b = this.rb, naik = Math.round(this.tj / (2 * Math.PI)) * 2 * Math.PI; if (b < .75) this.tp = damp(this.tp, this.tj, 16, dt); else { const k = ss((b - .75) / .5); this.tp = this.tj + (naik - this.tj) * k; } if (b > 1.27) { this.ud = 0; this.tp = this.ty = 0; return 'bangun'; } }
+    return null;
+  }
   update(dt) {
-    if (!this.root.visible) return; this.t += dt; const q = this.q, hip = this.hip, C = this.C, t = this.t, k = this.k, S = this.S, se = this.sembuh > 0 ? ss(this.sembuh / .9) : 0, z = 1 - se, v = this.speed / S / this.sk, w = Math.min(1, v * 2.2), c = v > 1.9 ? C.run : C.walk; q.fill(0); hip[0] = hip[1] = hip[2] = 0;
-    this.phase += dt * v / c.v / (c.n / c.r) * (1 + z * .42 * Math.sin(t * 2.3 + k)); if (w > .01) sample(c, this.phase * c.n / c.r, q, w, hip); if (w < .99) sample(C.idle, t + k, q, 1 - w, hip); norm(q);
-    const b0 = this.bones[0]; b0.position.set(this.restHip.x + hip[0] * S, this.restHip.y + hip[1] * S - .02 * z, this.restHip.z + hip[2] * S);
-    this.mul(IX.spine1, X, .20 * z - Math.min(1, this.kaget * 5) * .42); this.mul(IX.spine1, Z, Math.sin(t * 1.7 + k) * .11 * z); this.mul(IX.neck, X, -.12 * z); this.mul(IX.head, Z, (.24 * Math.sin(k * 5) + .09 * Math.sin(t * 1.3 + k)) * z); this.mul(IX.head, X, -.05 * z);
+    if (!this.root.visible) return; if (this.beku > 0) dt = 0; this.t += dt; this.jw = damp(this.jw, this.joget ? 1 : 0, 7, dt); this.pw = damp(this.pw, this.pedas > 0 ? 1 : 0, 9, dt);
+    const q = this.q, hip = this.hip, C = this.C, t = this.t, k = this.k, S = this.S, se = this.sembuh > 0 ? ss(this.sembuh / .9) : 0, jg = this.jw, pd = this.pw, ud = this.ud, z = (1 - se) * (1 - jg), v = this.speed / S / this.sk, w = Math.min(1, v * 2.2), c = v > 1.9 ? C.run : C.walk; q.fill(0); hip[0] = hip[1] = hip[2] = 0;
+    if (ud === 1 || ud === 3) sample(C.run, t * 2.6 + k, q, 1, null); else { const u = 1 - jg; this.phase += dt * v / c.v / (c.n / c.r) * (1 + z * .42 * Math.sin(t * 2.3 + k)); if (w > .01) sample(c, this.phase * c.n / c.r, q, w * u, hip); if (w < .99) sample(C.idle, t + k, q, (1 - w) * u, hip); if (jg > .01) sample(C.idle, t + k, q, jg, hip); } norm(q);
+    const b0 = this.bones[0], girang = this.sembuh > .04 && this.sembuh < .86 && !ud ? (this.sembuh - .04) / .82 : 0, rb = Math.abs(Math.sin(this.tp));
+    b0.position.set(this.restHip.x + hip[0] * S, this.restHip.y + hip[1] * S - .02 * z, this.restHip.z + hip[2] * S); if (ud) b0.position.y = this.restHip.y * (1 - rb) + .15 * rb + this.ty / this.sk; if (girang) { b0.position.y += Math.sin(girang * Math.PI) * .46; this.mul(0, Y, ss(girang) * 2 * Math.PI); } if (ud) { this.mul(0, X, this.tp); if (this.putar) this.mul(0, Y, this.putar); }
+    if (!ud) { this.mul(IX.spine1, X, .20 * z - Math.min(1, this.kaget * 5) * .42 - pd * .16); this.mul(IX.spine1, Z, Math.sin(t * (1.7 + pd * 9) + k) * .11 * z); this.mul(IX.neck, X, -.12 * z - pd * .2); this.mul(IX.head, Z, (.24 * Math.sin(k * 5) + .09 * Math.sin(t * 1.3 + k)) * z); this.mul(IX.head, X, -.05 * z - pd * .22); }
+    if (jg > .01 && !ud) this.joged(this.nada || 0, jg);
     for (let i = 0; i <= IX.head; i++) this.fk(i); const kk = this.h / 1.72, p = this.ser > 0 ? Math.sin((1 - this.ser / .85) * Math.PI) : 0;
-    for (const [s, sg] of [['L', 1], ['R', -1]]) {
-      const up = this.lambai && s === 'R', W = up ? se : z * .96; if (W < .02) { continue; } const tg = up ? t6.set(-.30 * kk - .06 * Math.sin(t * 9), 1.50 * kk, .16) : t6.set(sg * (.15 + .05 * Math.sin(t * 1.9 + k + sg)), (1.16 + .07 * Math.sin(k * 3 + sg * 2) + .05 * Math.sin(t * 2.6 + sg + k) + p * .22) * kk, (.44 + p * .10) * kk);
-      this.ik(IX['shoulder' + s], IX['arm' + s], IX['fore' + s], IX['hand' + s], tg.clone(), W, V(sg * .7, -.7, -.2)); if (!up) this.setQ(IX['hand' + s], X, .5 + .2 * Math.sin(t * 2 + sg), .8 * z);
+    if (!ud) for (const [s, sg] of [['L', 1], ['R', -1]]) {
+      const up = (this.lambai && s === 'R') || (girang > .02 && girang < .98), jo = jg > .05 && !up, W = up ? Math.max(se, girang ? .9 : 0) : jo ? jg * .96 : z * .96; if (W < .02) { continue; }
+      const tg = jo ? lambaian(this.nada || 0, sg, kk, (k * 3 | 0) % 3, t6) : pd > .3 && !up ? t6.set(sg * (.13 + .05 * Math.sin(t * 21 + sg)), (1.40 + .05 * Math.sin(t * 25 + sg * 2)) * kk, (.27 + .05 * Math.sin(t * 23 + sg)) * kk) : up ? t6.set(girang ? sg * .34 * kk : -.30 * kk - .06 * Math.sin(t * 9), (girang ? 1.86 : 1.50) * kk, .16) : t6.set(sg * (.15 + .05 * Math.sin(t * 1.9 + k + sg)), (1.16 + .07 * Math.sin(k * 3 + sg * 2) + .05 * Math.sin(t * 2.6 + sg + k) + p * .22) * kk, (.44 + p * .10) * kk);
+      if (girang) tg.y += Math.sin(girang * Math.PI) * .46; this.ik(IX['shoulder' + s], IX['arm' + s], IX['fore' + s], IX['hand' + s], tg.clone(), W, V(sg * .7, -.7, -.2)); if (!up && !jo) this.setQ(IX['hand' + s], X, .5 + .2 * Math.sin(t * 2 + sg), .8 * z);
     }
     for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(q, i * 4); this.dirty = true;
-    const j = this.jatuh > 0 ? Math.min(1, (1.7 - this.jatuh) / .24) * Math.min(1, this.jatuh / .45) : 0; this.root.rotation.set(-Math.PI / 2 * ss(j), this.yaw, 0); this.root.position.y = .10 * ss(j);
+    this.root.rotation.set(0, this.yaw + (this.beku > 0 ? Math.sin(this.beku * 61) * .05 * Math.min(1, this.beku) : 0), 0); this.root.position.y = pd * Math.abs(Math.sin(t * 11 + k)) * .12;
   }
 }

@@ -1,7 +1,16 @@
 // Things shared by the livelier scenes: the empty water jug, the dispenser, and crumbs, dust and spray.
 import * as T from 'three';
 import { mat } from './props.js';
-const PI = Math.PI, R = Math.random;
+const PI = Math.PI, R = Math.random, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+// shapes gathered per surface, so a whole bicycle is a handful of meshes
+export class Rakit {
+  constructor() { this.L = new Map(); }
+  add(m, geo, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(new T.Matrix4().compose(V(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), V(...s))); if (!this.L.has(m)) this.L.set(m, []); this.L.get(m).push(g); return this; }
+  pipa(m, a, b, r, r2 = r, n = 9) { const A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(), g = new T.CylinderGeometry(r2, r, l, n).toNonIndexed(); g.applyMatrix4(new T.Matrix4().compose(A.add(B).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.divideScalar(l)), V(1, 1, 1))); if (!this.L.has(m)) this.L.set(m, []); this.L.get(m).push(g); return this; }
+  kotak(m, w, h, d, x, y, z, r) { return this.add(m, new T.BoxGeometry(w, h, d), [x, y, z], r); }
+  lengkung(m, L, r, n = 26) { return this.add(m, new T.TubeGeometry(new T.CatmullRomCurve3(L.map(p => V(...p))), n, r, 8)); }
+  jadi(G = new T.Group()) { for (const [m, L] of this.L) { const n = L.reduce((s, g) => s + g.attributes.position.count, 0), g = new T.BufferGeometry(); for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2]]) { const o = new Float32Array(n * w); let i = 0; for (const q of L) { o.set(q.attributes[k].array, i); i += q.attributes[k].array.length; } g.setAttribute(k, new T.BufferAttribute(o, w)); } const s = new T.Mesh(g, m); s.layers.enable(1); s.layers.enable(2); G.add(s); } return G; }
+}
 export function buatGalon(isi) { const G = new T.Group(), b = new T.Mesh(new T.LatheGeometry([[0, 0], [.105, 0], [.128, .012], [.134, .03], [.134, .11], [.128, .125], [.134, .14], [.134, .23], [.128, .245], [.134, .26], [.132, .30], [.115, .345], [.06, .385], [.030, .395], [.028, .44], [.032, .445], [.032, .46], [.026, .462]].map(p => new T.Vector2(p[0], p[1] - .23)), 30), new T.MeshStandardMaterial({ color: '#7fc4ea', roughness: .12, transparent: true, opacity: .52, side: T.DoubleSide })), r = new T.Mesh(new T.TorusGeometry(.028, .006, 6, 18), mat('#1d5fa8', .4)); r.rotation.x = PI / 2; r.position.y = .222; const h = new T.Mesh(new T.TorusGeometry(.035, .008, 7, 16, PI), mat('#7fc4ea', .3)); h.position.set(.120, .06, 0); h.rotation.set(0, 0, -PI / 2); G.add(b, r, h); if (isi) { const a = G.air = new T.Mesh(new T.LatheGeometry([[0, -.225], [.122, -.222], [.128, -.20], [.128, .07], [.108, .110], [.055, .150], [0, .155]].map(p => new T.Vector2(...p)), 26), new T.MeshStandardMaterial({ color: '#5fb4e6', roughness: .06, transparent: true, opacity: .42, depthWrite: false })); G.add(a); } G.traverse(o => o.layers.enable(2)); return G; }
 export function buih(g, scene) {
     const N = 460, p = new Float32Array(N * 3), c = new Float32Array(N * 4), s = new Float32Array(N), v = new Float32Array(N * 3), l = new Float32Array(N), m = new Float32Array(N), gr = new Float32Array(N), sz = new Float32Array(N), ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(p, 3)); ge.setAttribute('col', new T.BufferAttribute(c, 4)); ge.setAttribute('sz', new T.BufferAttribute(s, 1)); let at = 0;

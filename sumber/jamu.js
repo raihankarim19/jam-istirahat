@@ -4,20 +4,12 @@ import * as T from 'three';
 import * as Ch from './chars.js';
 import { mat, relight } from './props.js';
 import { tex } from './load.js';
+import { Rakit } from './bantu.js';
 import { NPC } from './data.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, H = PI / 2, R = Math.random, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const F = '"Plus Jakarta Sans",sans-serif';
 // where everything stands on the forecourt
 export const LP = { x: 6.2, z: 43.5, yaw: H, mbok: [4.45, 43.75, PI - .12], aku: [4.75, 42.0, -.12], joko: [3.25, 42.35, .75], bangku: [8.9, 42.2, PI - .25], ambil: [5.05, 42.55, .10] };
-// shapes gathered per surface, so a whole bicycle is a handful of meshes
-class Rakit {
-  constructor() { this.L = new Map(); }
-  add(m, geo, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(new T.Matrix4().compose(V(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), V(...s))); if (!this.L.has(m)) this.L.set(m, []); this.L.get(m).push(g); return this; }
-  pipa(m, a, b, r, r2 = r, n = 9) { const A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(), g = new T.CylinderGeometry(r2, r, l, n).toNonIndexed(); g.applyMatrix4(new T.Matrix4().compose(A.add(B).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.divideScalar(l)), V(1, 1, 1))); if (!this.L.has(m)) this.L.set(m, []); this.L.get(m).push(g); return this; }
-  kotak(m, w, h, d, x, y, z, r) { return this.add(m, new T.BoxGeometry(w, h, d), [x, y, z], r); }
-  lengkung(m, L, r, n = 26) { return this.add(m, new T.TubeGeometry(new T.CatmullRomCurve3(L.map(p => V(...p))), n, r, 8)); }
-  jadi(G = new T.Group()) { for (const [m, L] of this.L) { const n = L.reduce((s, g) => s + g.attributes.position.count, 0), g = new T.BufferGeometry(); for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2]]) { const o = new Float32Array(n * w); let i = 0; for (const q of L) { o.set(q.attributes[k].array, i); i += q.attributes[k].array.length; } g.setAttribute(k, new T.BufferAttribute(o, w)); } const s = new T.Mesh(g, m); s.layers.enable(1); s.layers.enable(2); G.add(s); } return G; }
-}
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const acak = (i, j = 0) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 const kayu = (c, g) => kanvas(256, 256, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { x.globalAlpha = .08 + R() * .16; x.fillStyle = R() < .5 ? g : '#fff2d8'; x.fillRect(0, R() * h, w, .6 + R() * 2.4); } x.globalAlpha = 1; });

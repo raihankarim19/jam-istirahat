@@ -4,6 +4,7 @@
 import * as T from 'three';
 import * as J from './jamu.js';
 import { jagoan, TELANG } from './jagoan.js';
+import { cincinan } from './efek.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, H = PI / 2, R = Math.random, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mx = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI, rnd = a => a[R() * a.length | 0];
 const LP = J.LP, BIRU = [.35, 1.05, 1.9], MERAH = [1.9, .42, .14], PETAL = ['#3f6fe6', '#6ea2ff', '#2f55c8', '#a9c8ff'];
 const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -25,10 +26,7 @@ const GEL = [{ n: 5, m: 4, f: 0 }, { n: 8, m: 6, f: 2 }, { n: 10, m: 7, f: 4 }];
 // ------------------------------------------------ light on the ground, in the air, and round the fists
 function efek(g) {
   const L = [], dasar = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }, tambah = (o, z = 6) => { o.renderOrder = z; o.visible = false; o.frustumCulled = false; g.scene.add(o); return o; };
-  const cincinM = () => new T.ShaderMaterial({ ...dasar, uniforms: { c: { value: new T.Vector3() }, k: { value: 0 }, w: { value: .16 }, isi: { value: .15 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float k,w,isi;void main(){float r=length(u);if(r>1.)discard;float a=smoothstep(w,0.,abs(r-(1.-w)))+isi*r*r;gl_FragColor=vec4(c*a*k,1.);}' });
-  const bidang = new T.PlaneGeometry(2, 2), C = Array.from({ length: 14 }, () => { const o = tambah(new T.Mesh(bidang, cincinM())); o.t = 1; o.d = 0; return o; }); let ci = 0;
-  // a ring that opens: flat on the ground, or facing you
-  const cincin = (x, y, z, o = {}) => { const q = C[ci = (ci + 1) % C.length]; q.position.set(x, y, z); q.t = 0; q.d = o.d || .45; q.r0 = o.r0 ?? .1; q.r1 = o.r1 ?? 1.2; q.kk = o.k ?? 1; q.tegak = !!o.tegak; q.material.uniforms.c.value.set(...(o.c || BIRU)); q.material.uniforms.w.value = o.w ?? .16; q.material.uniforms.isi.value = o.isi ?? .15; q.linier = o.linier; if (!q.tegak) q.rotation.set(-H, 0, 0); q.visible = true; return q; };
+  const bidang = new T.PlaneGeometry(2, 2), RG = cincinan(g, 14, BIRU), cincin = RG.buka;
   // where the stamp or a bundle is about to land
   const F = '"Plus Jakarta Sans",sans-serif', cap = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 20; x.beginPath(); x.arc(256, 256, 238, 0, 7); x.stroke(); x.lineWidth = 7; x.beginPath(); x.arc(256, 256, 206, 0, 7); x.stroke(); x.save(); x.translate(256, 256); x.rotate(-.16); x.font = '800 104px ' + F; x.textAlign = 'center'; x.fillText('REVISI', 0, 38); x.restore(); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
   const tandaM = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { m: { value: cap }, k: { value: 0 }, f: { value: 0 }, tx: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D m;uniform float k,f,tx;void main(){float r=length(u*2.-1.);if(r>1.)discard;float a=mix(smoothstep(.10,0.,abs(r-.92)),texture2D(m,u).r,tx),i=step(r,f)*.34;gl_FragColor=vec4(vec3(1.3,.10,.05),min(1.,(a*.95+i)*k));}' });
@@ -44,8 +42,8 @@ function efek(g) {
   const kolam = tambah(new T.Mesh(bidang, new T.ShaderMaterial({ ...dasar, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float k;void main(){float r=length(u);gl_FragColor=vec4(vec3(.05,.21,.40)*pow(max(0.,1.-r),2.)*k,1.);}' })), 4); kolam.rotation.x = -H; kolam.scale.setScalar(2.5);
   // bundles of paper in the air
   const bal = Array.from({ length: 4 }, () => { const o = tambah(J.bundel(g), 0); o.t = 9; return o; });
-  const api = { cincin, tanda, jet, jet2, kubah, pilar, kolam, bal, semua: () => [...C, ...M, jet, jet2, kubah, pilar, kolam, ...bal],
-    jalan(dt, cam) { for (const q of C) { if (!q.visible) continue; q.t += dt; const k = q.t / q.d; if (k >= 1) { q.visible = false; continue; } const e = q.linier ? k : 1 - (1 - k) ** 2.4; q.scale.setScalar(mx(q.r0, q.r1, e)); q.material.uniforms.k.value = q.kk * (1 - k) ** 1.2; if (q.tegak) q.quaternion.copy(cam.quaternion); }
+  const api = { cincin, tanda, jet, jet2, kubah, pilar, kolam, bal, semua: () => [...RG.semua, ...M, jet, jet2, kubah, pilar, kolam, ...bal],
+    jalan(dt, cam) { RG.jalan(dt, cam);
       for (const q of M) { if (!q.visible) continue; q.t += dt; const u = q.material.uniforms, k = q.t / q.d; if (k < 1) { u.f.value = k; u.k.value = .55 + .45 * Math.sin(q.t * 16) ** 2; } else { u.f.value = 0; u.tx.value = Math.max(u.tx.value, 0); u.k.value = Math.max(0, .75 - (q.t - q.d) * (u.tx.value ? .3 : 4)); if (u.k.value <= 0) q.visible = false; } }
       for (const o of [jet, kubah, pilar]) o.material.uniforms.t.value += dt; },
     bersih() { for (const o of this.semua()) o.visible = false; } };
