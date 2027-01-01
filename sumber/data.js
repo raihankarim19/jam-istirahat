@@ -129,11 +129,11 @@ export const CHAT = {
     { t: 'Mesinnya lama banget mikirnya. Saya cuma mau ambil lima puluh ribu.', c: [['Yang sebelah coba, Pak', 'Yang itu kosong, tadi sudah saya coba.'], ['Sabar ya, Pak', '~ya Iya, ini juga sudah pasrah.']] }
   ],
   abun: [
-    { t: 'Kak, maaf. Kalau mau fotokopi di lantai berapa ya?', c: [['Lantai lima, sebelah pantry', 'Oh, pantesan. Aku dari tadi di lantai dua, malah disuruh restart.'], ['Mau aku anterin?', 'Nggak usah, Kak. Aku lagi ngafalin jalan.']] },
-    { t: 'Aku lagi belajar inget nama orang, Kak. Hari ini targetnya lima.', c: [['Udah dapat berapa?', 'Tiga. Yang dua kembar, aku nyerah.'], ['Namaku udah inget belum?', ['{p}, kan?', '~ya Aman. Itu aku tulis di tangan.']]] },
-    { t: 'Kata orang, di belakang ada kantin. Sotonya enak. Bener nggak sih?', c: [['Bener. Sambelnya hati-hati', '~ya Siap. Aku catat, sambelnya satu sendok aja.'], ['Kamu belum pernah ke sana?', 'Belum, Kak. Tiap mau ke sana keburu disuruh yang lain.']], bila: S => !S.clear?.demo },
-    { t: 'Kunci kotak saran sekarang aku yang pegang, Kak. Dibukanya tiap Jumat.', c: [['Isinya apa aja?', ['Kebanyakan soal AC.', 'Sama satu orang yang tiap minggu nulis, semangat ya. Nggak tahu buat siapa.']], ['Aku mau nitip saran', '~ya Masukin aja, Kak. Pasti dibaca. Aku bacanya pelan-pelan.']], bila: S => S.clear?.demo },
-    { t: 'Kalau ke Empang, lewat pintu belakang aja, Kak. Udah kebuka terus.', c: [['Makasih ya', '~ya Sama-sama. Salam buat Bu Nur.'], ['Nggak ada kertasnya lagi?', '~geleng Nggak ada. Aku cek tiap sore.']], bila: S => S.clear?.demo }
+    { t: 'Eh, Kak, maaf. Kalau mau fotokopi di lantai berapa ya?', c: [['Lantai lima, sebelah pantry', 'Oh, pantesan. Dari tadi aku nanya di lantai dua, malah disuruh restart.'], ['Mau aku anterin?', 'Nggak usah, Kak, makasih. Aku lagi ngafalin jalan nih.']] },
+    { t: 'Aku lagi belajar ngapalin nama orang, Kak. Hari ini targetnya lima.', c: [['Udah dapat berapa?', 'Baru tiga. Sisanya kembar, aku nyerah deh.'], ['Namaku udah inget belum?', ['{p}, kan?', '~ya Aman. Aku tulis di tangan soalnya.']]] },
+    { t: 'Kak, katanya di belakang ada kantin ya? Sotonya enak. Bener nggak sih?', c: [['Bener. Sambelnya hati-hati', '~ya Siap. Berarti sambelnya satu sendok aja ya.'], ['Kamu belum pernah ke sana?', 'Belum, Kak. Tiap mau ke sana, ada aja yang manggil.']], bila: S => !S.clear?.demo },
+    { t: 'Kunci kotak saran sekarang aku yang pegang lho, Kak. Dibukanya tiap Jumat.', c: [['Isinya apa aja?', ['Kebanyakan sih soal AC.', 'Sama ada satu orang, tiap minggu nulis, semangat ya. Nggak tahu buat siapa.']], ['Aku mau nitip saran', '~ya Masukin aja, Kak. Pasti dibaca kok.']], bila: S => S.clear?.demo },
+    { t: 'Kak, kalau ke Empang, lewat pintu belakang aja. Udah dibuka terus kok.', c: [['Oke, makasih ya', '~ya Sama-sama, Kak. Salam ya buat Bu Nur.'], ['Nggak ada kertasnya lagi?', '~geleng Udah nggak ada. Aku cek tiap sore sekarang.']], bila: S => S.clear?.demo }
   ],
   salim: [
     { t: 'Assalamualaikum. Mampir, Nak? Sandalnya ditaruh di rak ya, biar nggak keinjek.', c: [['Waalaikumsalam, Pak', '~ya Monggo, duduk-duduk dulu di serambi juga boleh. Adem.'], ['Sejuk ya di sini', 'Iya. Anginnya lewat terus. Banyak yang ke sini cuma mau ketiduran sebentar.']] },
