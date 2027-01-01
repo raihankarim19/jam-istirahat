@@ -8,7 +8,7 @@ Game 3D tentang jam istirahat di kantor. Hangatkan bekal, seduh kopi, naik turun
 
 ## Isi game
 
-Ada sebelas cerita. Tidak harus runtut: tekan **Pilih episode atau game** di layar depan, lalu mulai dari mana saja.
+Ada dua belas cerita. Tidak harus runtut: tekan **Pilih episode atau game** di layar depan, lalu mulai dari mana saja.
 
 | Hari | Cerita | Yang dilakukan |
 |---|---|---|
@@ -23,14 +23,17 @@ Ada sebelas cerita. Tidak harus runtut: tekan **Pilih episode atau game** di lay
 | Selasa berikutnya | Titip Empang | Pinjam motor, ambil soto, antar tanpa menumpahkan kuahnya |
 | Jumat sore | Tanding Sore | Basket lawan Zoel, bulu tangkis lawan Pak Hendra, yang kalah traktir |
 | Kamis sore | Botol Paling Belakang | Pram minum jamu telang yang salah, berubah jadi Manusia Telang, lalu melawan revisi yang turun dari lantai lima |
+| Senin siang | Siapa yang Mau Turun? | Kantor didemo, yang turun anak baru: Abun. Dengarkan pedagang Empang, buka kotak saran, cari tahu siapa yang menutup pintu belakang, lalu ajak satu lantai ikut turun |
 
 **Malam zombie.** Orang-orang yang telat makan menyeberang dari jalan depan, masuk lewat gerbang, lalu mendorong sampai ke lobi. Warga sebelah, penjual kantin, dan satu kantor ikut menahan. Senjatanya kerupuk, nampan, APAR, dan galon kosong. Dari langit juga jatuh barang yang bisa dipungut dan dipakai sekali: Sambal Setan, Kerupuk Raksasa, Es Teh Jumbo, Kopi Tubruk, Rice Cooker, Speaker Dangdut, dan Kursi Roket. Tidak ada darah, cuma orang lapar.
 
 **Manusia Telang.** Pertarungan dari cerita Botol Paling Belakang juga bisa dimainkan langsung. Satu tombol pukul, tiga jurus biru muda, tiga gelombang kertas revisi, lalu Si Lembur yang bawa cap sebesar meja. Dia tidak bisa dikalahkan, cuma bisa disuruh duduk.
 
-**Lima belas permainan** juga bisa dimainkan langsung: naik motor keliling, antar pesanan, adu basket, bulu tangkis, kasih makan ikan, adu galon, tarik tambang, makan kerupuk, bawa kelereng, lempar kertas, pesanan minum, kabel server, pandu parkir, pasangkan sandal, dan bertarung jadi Manusia Telang.
+**Jadi pendengar.** Dari cerita Siapa yang Mau Turun?. Orang bercerita sepotong-sepotong, kamu mengangguk kalau sudah selesai, tidak boleh memotong, lalu menebak maksudnya.
 
-Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, klinik dan koperasi, minimarket, parkiran, Masjid Nurul Iman dua lantai, jalan keliling gedung, lapangan basket dan bulu tangkis, serta Kantin Empang dengan kolam ikannya di belakang. Di masjid bisa wudhu, di galeri bisa lihat emas batangan dari dekat, di kantin bisa pesan makan di lima warung.
+**Enam belas permainan** juga bisa dimainkan langsung: naik motor keliling, antar pesanan, adu basket, bulu tangkis, kasih makan ikan, adu galon, tarik tambang, makan kerupuk, bawa kelereng, lempar kertas, pesanan minum, kabel server, pandu parkir, pasangkan sandal, jadi pendengar, dan bertarung jadi Manusia Telang.
+
+Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, klinik dan koperasi, minimarket, parkiran, Masjid Nurul Iman dua lantai, jalan keliling gedung, lapangan basket dan bulu tangkis, serta Kantin Empang dengan kolam ikannya di belakang. Setelah cerita Abun tamat, pintu belakang di seberang lift jadi jalan pintas ke kantin. Di masjid bisa wudhu, di galeri bisa lihat emas batangan dari dekat, di kantin bisa pesan makan di lima warung.
 
 ## Cara main
 
@@ -58,4 +61,4 @@ Untuk menjalankan di komputer sendiri, buka folder ini lewat server lokal, misal
 
 ## Kredit
 
-Semua tokoh, toko, dan percakapan di game ini rekaan. Daftar aset pihak ketiga dan lisensinya ada di [KREDIT.md](KREDIT.md).
+Semua toko, cerita, dan percakapan di game ini rekaan. Daftar aset pihak ketiga dan lisensinya ada di [KREDIT.md](KREDIT.md).

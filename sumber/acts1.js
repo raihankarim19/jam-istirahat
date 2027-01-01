@@ -55,9 +55,10 @@ export function makeActs1(g, up) {
   const talk = n => wrap(async () => {
     const a = npcs[n], m = me(), st = step(); a.lock = true; const pth = a.path; a.path = null; if (!m.sitT) g.face(m, a.pos, 1); a.look = m.head(V()); m.look = a.head(V()); if (!a.sitT && n !== 'tamu3') up.turnTo(a, m.pos); const ps = a.pose; a.pose = null; g.talkShot(a); await wait(200); a.smileT = .5;
     try {
-      const c = g.cur(); if (c?.f && c.p === n && c.lv === 1) { C.sapa(n); if (await c.f(C) !== false) g.ev(c.e); return; }
+      const c = g.cur(); if (c?.any && c.fx && c.lv === 1 && c.any.includes(n) && !(S[c.key] || []).includes(n)) { C.sapa(n); await c.fx(C, n); (S[c.key] ||= []).push(n); g.ev(c.e); return; }
+      if (c?.f && c.p === n && c.lv === 1) { C.sapa(n); if (await c.f(C) !== false) g.ev(c.e); return; }
       if (n === 'maya' && st === 'paket') { await tell(n, 'Paket ya? Abangnya nunggu di halaman, yang pakai jaket hijau.'); return; }
-      await chat(n);
+      if (await C.demo?.sela?.(n)) return; await chat(n);
     } finally { a.lock = false; a.talking = false; a.look = null; a.pose = ps; m.look = null; if (pth) g.go(a, pth, .95); }
   })();
   // ------------------------------------------------ what is near me
@@ -69,7 +70,7 @@ export function makeActs1(g, up) {
     add('lf', [-13.2, 1.3, -7.0], 'Lift', 'door', up.lift, 'Panggil lift', 1.35, .1); add('dr', [-16.6, 1.6, -8.8], 'Direktori', 'eye', papan, 'Lihat direktori', 1.2); add('kl', [8.9, 1.3, -6.6], 'Klinik', 'eye', klinik, 'Lihat klinik', 1.35, -.1); add('kp', [8.9, 1.1, -3.5], 'Koperasi', 'bag', koperasi, 'Belanja di koperasi', 1.45, -.1); add('mj', [-31.6, 1.5, 12], 'Masjid', 'eye', masjid, 'Lihat Masjid Nurul Iman', 2.2, -.5);
     for (const [x, z] of [[15.9, 22.7], [17.9, 22.7], [14.8, 18.9], [16.9, 18.9], [19.1, 18.9], [20.7, 21.6], [16.9, 20.8], [15.0, 20.8]]) add('sh' + x + z, [x, 1.2, z], 'Ambil', 'bag', shelf, 'Ambil barang', 1.15, (st === 'eskopi' || st === 'yoghurt') && !S.cart.length ? .3 : 0);
     add('ks', [16.6, 1.2, 24.3], 'Kasir', 'coin', cashier, S.cart.length ? 'Bayar di kasir' : 'Ngobrol dengan kasir', 1.25, S.cart.length ? .5 : 0); if (!npcs.udin?.at && npcs.udin?.visible) add('pt', [11.0, 1.2, 11.6], 'Pentol', 'food', pentol, 'Beli pentol', 1.35, .2);
-    add('at', [8.4, 1.2, .75], 'ATM', 'coin', atm, 'Tarik tunai', 1.2); add('bk', [-3.9, 1.1, -7.75], 'Buku', 'book', buku, 'Sumbang buku', 1.15); add('rl', [-6.2, 1.5, 3.0], 'Relief', 'eye', relief, 'Lihat relief', 1.3, -.3); add('kf', [-5.2, 1.2, -10.7], 'Kedai', 'cup', cafe, 'Lihat kedai kopi', 1.2); add('em', [3.95, 1.2, -10.7], 'Emas', 'emas', emas, 'Lihat emas batangan', 1.35, .3); g.empang?.items(add, p); add('wd', [keran(p.x), 1.0, 8.02], 'Wudhu', 'air', wudu, 'Ambil wudhu', 1.25, .1);
+    add('at', [8.4, 1.2, .75], 'ATM', 'coin', atm, 'Tarik tunai', 1.2); add('bk', [-3.9, 1.1, -7.75], 'Buku', 'book', buku, 'Sumbang buku', 1.15); add('rl', [-6.2, 1.5, 3.0], 'Relief', 'eye', relief, 'Lihat relief', 1.3, -.3); add('kf', [-5.2, 1.2, -10.7], 'Kedai', 'cup', cafe, 'Lihat kedai kopi', 1.2); add('em', [3.95, 1.2, -10.7], 'Emas', 'emas', emas, 'Lihat emas batangan', 1.35, .3); g.empang?.items(add, p); g.pintu?.items(add, p); add('wd', [keran(p.x), 1.0, 8.02], 'Wudhu', 'air', wudu, 'Ambil wudhu', 1.25, .1);
     for (const k in npcs) { const a = npcs[k]; if (!a.visible || a.lock || k === 'sinta' || k === 'intan' || (k === 'udin' && !a.at)) continue; add('n_' + k, [a.pos.x, a.sit > .5 ? 1.35 : a.h, a.pos.z], 'Ngobrol', 'chat', () => talk(k), 'Ngobrol sama ' + NPC[k].name, k === 'maya' ? 2.0 : 1.5, .25); }
     if (S.inv.es && step() !== 'antar2' && step() !== 'paket' && step() !== 'paket2') { const s = g.nearSeat(.95); if (!s) add('ms', [p.x + Math.sin(m.yaw) * .6, 1.3, p.z + Math.cos(m.yaw) * .6], 'Minum', 'cup', minumEs, 'Minum es kopi', 1, -.6); }
     if (!m.path) { const s = g.nearSeat(.95); if (s) add('st' + W.seats.indexOf(s.s), [s.s.x, s.s.h + .35, s.s.z], 'Duduk', 'seat', () => g.sitAt(m, s.s), 'Duduk', 1, -.18); } return L;

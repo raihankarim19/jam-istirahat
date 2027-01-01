@@ -455,4 +455,78 @@ const jamu = {
     }],
   tamat: S => (S.inv?.acc ? 'Revisi Pak Anwar akhirnya di-ACC, telat belasan tahun.' : 'Pak Anwar akhirnya pulang, revisinya dilihat besok.') + ' Besok siangnya dia di lobi lagi, tapi sekarang bawa bekal. ' + (S.inv?.laci ? 'Botolnya kamu simpan di laci paling belakang.' : 'Botolnya kamu simpan di tas. Buat jaga-jaga.')
 };
-export const CH = [senin, selasa, rabu, kamis, jumat, malam, acil, galon, empang, tanding, jamu];
+// ------------------------------------------------------------------ the day people stood in front of the office
+// You are Abun, three weeks in. He is sent down to listen, and what he hears leads back to a sheet of paper. Staging lives in demo.js.
+const DM = o => C => C.demo.siapkan(o), PTB = [-13.5, 1.45, -10.85];
+const ajak = async (C, n, t, L) => { let p = t; for (;;) { const r = await C.ask(n, p, L.map(q => [q[0], q[1]])); if (L[r][2]) return; p = { dimas: 'Terus? Ada alasan lain nggak?', ratih: 'Masih deg-degan nih.', lestari: 'Ada cara lain nggak, Nak?' }[n]; } };
+const didemo = {
+  id: 'demo', hari: 'Senin siang', t: 'Siapa yang Mau Turun?', d: 'Kantor didemo. Semua orang mendadak sibuk, jadi yang turun anak baru: Abun.', jam: [655, 775], butuh: [1], pemain: 'abun', muat: C => C.demo.muat(),
+  cast: { nadine: 0, wulan: 0, gilang: 0, tamu1: 0, tamu2: 0, rudi: 0, udin: 0, nur: 0, min: 0, salim: 0, ratih: { pos: [2.5, -6.15, PI - .2] }, dimas: { pos: [3.5, -6.2, PI + .15] }, tasya: { pos: [4.45, -6.15, PI - .1] }, yoga: { pos: [5.5, -6.2, PI] }, kevin: { pos: [1.55, -4.55, PI + .5] }, lestari: { seat: 7 }, ujang: { pos: [5.7, -3.4, -2.4] }, bram: { pos: [-15, 2.6, 1.57] } },
+  mis: [
+    {
+      id: 'ribut', t: 'Ada yang teriak', d: 'Baru jam sebelas kurang, di bawah udah ada yang pakai toa.', s: [
+        { t: 'Pada ngumpul di jendela pantry. Lihat ada apa', e: 'd1', p: [3.0, 1.4, -5.6], near: 1.9, siap: DM({ massa: 0, paksa: 1, copot: 0 }), f: async C => {
+          await C.kit.spot(3.0, -5.15, PI, .4); await C.demo.jendela(); await C.tell('ratih', ['{p}, sini deh. Kantor kita didemo.', '@dimas Dari tadi gue itungin. Dua puluhan orang. Bawa spanduk, bawa toa.', '@dimas Satu bawa panci.', '@me Panci buat apa?', '@dimas Nah itu. Gue juga belum nemu jawabannya.']); C.sutradara = null;
+          await C.ask('tasya', 'Spanduknya kebaca nggak sih? Dari sini cuma kelihatan, kembalikan. Kembalikan apa?', [['Uang, mungkin', ['@dimas Jangan-jangan uang gue. Eh, utang gue.', '@dimas Gue masih ngutang pentol dua ribu ke Mang Udin.', '@ratih Dua ribu doang masa sampai bawa toa.', '@dimas Bunganya, kali.']], ['Salah gedung kali', ['@yoga Nggak. Tadi mereka nyebut lantai lima. Pakai toa.', '@dimas Tuh kan. Ini soal utang pentol gue.', '@ratih Dua ribu doang masa sampai bawa toa.']]]);
+          await C.tell('kevin', ['Kak, aku udah siapin tas.', 'Laptop, charger, sama kerupuk.', '@me Kerupuk?', 'Kalau kita dikepung sampai malam, Kak.']); } },
+        { t: 'Pak Hendra nyariin orang', e: 'd2', p: 'bram', siap: C => { C.muncul('bram', 1.35, -2.55, PI - .5, 5); }, f: async C => {
+          await C.tell('bram', ['Ini demo apa? Ada yang tahu?', '@yoga Belum, Pak. Belum ada yang turun.', 'Ya sudah.', 'Siapa yang mau turun?']); await C.demo.sibuk();
+          await C.tell('dimas', ['Halo? Iya, Pak. Wah, penting ya, Pak?', '@bram Zoel. HP kamu kebalik.']); await C.tell('tasya', ['Gue lagi nyiram tanaman, Pak.', '@ratih Itu tanaman plastik, Mahis.']); await C.tell('ratih', ['Aku nunggu email, Pak.', '@bram Dari siapa?', 'Belum tahu, Pak. Namanya juga nunggu.']);
+          await C.tell('ujang', ['Mas Abun aja, Pak.', 'Orangnya nggak suka motong omongan.']); await C.tell('bram', ['Abun. Kamu di sini udah berapa lama?', '@me Tiga minggu, Pak.', 'Berarti belum punya musuh. Pas.']);
+          await C.ask('bram', 'Kamu nggak usah jawab apa-apa, nggak usah janji apa-apa. Dengerin aja, terus catat. Bisa?', [['Bisa, Pak', ['~ya Bagus.', 'Kalau ditanya direkturnya mana, bilang lagi di toilet.']], ['Kalau dilempar tomat gimana, Pak?', ['Tomat lagi mahal. Paling juga tauge.']]]);
+          await C.tell('ujang', ['Ini bukunya, {s}. Halaman depannya bekas daftar belanja, dilewatin aja.']); C.U.dlgClose(); await C.demo.siapkan({ buku: 1 }); await C.demo.beres();
+          await C.tell('ratih', ['Semangat ya, {p}. Lumayan, daripada hari pertama kamu. Seharian disuruh nempelin pengumuman.', '@me Tiga puluh dua lembar, Kak. Sampai jempolku lengket.']); await C.tell('bram', 'Lewat pintu belakang dulu aja, biar nggak kaget.'); } }]
+    },
+    {
+      id: 'sendirian', t: 'Turun sendirian', d: 'Pesannya cuma satu: dengerin aja.', s: [
+        { t: 'Turun ke lantai 1 lewat lift', e: 'turun', p: [-4.8, 1.3, 7.4], siap: DM({ massa: 1, copot: 0, joko: 1, buku: 1 }) },
+        { t: 'Coba lewat pintu belakang, di seberang lift', e: 'd4', p: PTB, a: ['Buka', 'door', 'Buka pintu belakang'], r: 1.7, lv: 1, siap: DM({ massa: 1, copot: 0, joko: 1, buku: 1 }), f: async C => { await C.demo.coba(); } },
+        { t: 'Lewat gerbang, tempel kartu akses', e: 'tap', p: [-9.7, 1.2, -8.8], lv: 1 },
+        { t: 'Tanya Pak Joko dulu, dia di pintu depan', e: 'd6', p: 'joko', lv: 1, f: async C => {
+          await C.ask('joko', 'Mau nemuin yang demo, {s}? Hati-hati. Pisang gorengnya masih panas.', [['Pisang goreng?', ['Mereka yang bawa. Satpamnya dibagi duluan.', 'Saya jadi nggak enak mau galak.']], ['Kok mereka di dalam pagar, Pak?', ['Tadi di pinggir jalan, panas-panasan. Saya suruh neduh di sini.', 'Demo kan nggak harus kepanasan.']]]);
+          await C.tell('joko', ['Kakinya udah enakan, {s}? Minggu lalu kan keseleo.', '@me Udah, Pak. Tinggal bunyi kalau naik tangga.', 'Syukur. Eh, spanduknya rapi ya.', 'Saya kayak pernah lihat tulisannya. Di mana ya.']); } },
+        { t: 'Temui yang pegang toa', e: 'd7', p: [0, 1.7, 11.2], near: 3.6, lv: 1, f: async C => { await C.demo.temu(); } }]
+    },
+    {
+      id: 'kuping', t: 'Dengerin dulu', d: 'Yang dicatat bukan yang paling kencang. Yang paling sering diulang.', ulang: S => { S.tanya = []; S.inv.potong = 0; }, s: [
+        { t: 'Dengerin empat orang yang jualan', e: 'd8', any: ['nur', 'udin', 'rudi', 'min'], key: 'tanya', n: 4, lv: 1, siap: DM({ massa: 1, copot: 0, joko: 1, buku: 1 }), fx: async (C, n) => { await C.demo.satu(n); } },
+        { t: 'Balik ke Pak RT', e: 'd9', p: 'rt', lv: 1, f: async C => {
+          await C.tell('rt', ['Udah dicatat semua?', '@me Udah, Pak. Dua halaman.', 'Bagus. Tuntutan kami ada tiga.', 'Satu, buka pintu belakang.', 'Dua, cari orang yang nutup.', 'Tiga...', '@eko Tiga, minum, Pak RT. Haus.', 'Tiga, minum.']);
+          await C.tell('nur', ['Yang nomor dua itu penting.', 'Tiap habis magrib saya doain, yang nutup pintu itu semoga keseleo.', '@me Keseleo, Bu?', 'Yang ringan aja. Saya kan nggak jahat.']);
+          await C.ask('rt', ['Kami juga udah kirim surat. Tiga kali.', 'Dimasukin ke kotak saran di lobi. Nggak ada yang bales.'], [['Saya cek sekarang, Pak', ['~ya Nah, gitu dong. Kami tunggu di sini.', '@min Mau ke mana lagi, Pak RT. Kita kan lagi demo.']], ['Memang ada kotak saran?', ['Ada. Di ujung meja resepsionis.', '@wati Masa orang dalam malah nggak tahu.']]]); } }]
+    },
+    {
+      id: 'kotak', t: 'Kotak yang nggak pernah dibuka', d: 'Tiga surat dari luar. Ternyata bukan cuma itu isinya.', s: [
+        { t: 'Tanya Maya soal kotak saran', e: 'd10', p: 'maya', lv: 1, siap: DM({ massa: 1, copot: 0, joko: 1, buku: 1 }), f: async C => {
+          await C.ask('maya', ['Kotak saran? Yang di ujung meja ini?', 'Aku kira itu pajangan.'], [['Kuncinya di mana, Mbak?', ['Dipegang Pak Heru.', '@me Pak Heru yang mana?', 'Yang pensiun tahun lalu.']], ['Pernah dibuka nggak?', ['Selama aku di sini sih belum.', 'Aku di sini udah dua tahun.']]]); await C.tell('maya', 'Tutupnya cuma diselotip kok. Dicongkel dikit juga kebuka.'); } },
+        { t: 'Buka kotak saran di ujung meja', e: 'd11', p: [-6.2, 1.25, .62], a: ['Buka', 'mail', 'Buka kotak saran'], r: 1.7, lv: 1, f: async C => { await C.demo.kotak(); } },
+        { t: 'Lihat lagi kertas di pintu belakang', e: 'd12', p: PTB, a: ['Baca', 'eye', 'Baca kertasnya'], r: 1.7, lv: 1, f: async C => { await C.demo.terungkap(); } }]
+    },
+    {
+      id: 'ngajak', t: 'Ngajak yang di atas', d: 'Turun sendirian udah. Sekarang giliran yang lain.', ulang: S => { S.tanya = []; }, s: [
+        { t: 'Balik ke lantai 5', e: 'lantai5', p: [-13.2, 1.3, -7.2], lv: 1, siap: DM({ massa: 1, copot: 0, joko: 1 }) },
+        { t: 'Ajak tiga orang turun', e: 'd14', any: ['dimas', 'ratih', 'lestari'], key: 'tanya', n: 3, siap: C => { C.muncul('dimas', 3.5, -6.0, PI + .4, 5); C.muncul('ratih', -2.0, 1.55, 2.2, 5); C.muncul('bram', -15, 2.6, 1.57, 5); }, fx: async (C, n) => {
+          if (n === 'dimas') { await C.tell(n, ['Gimana? Udah bubar belum?', '@me Belum, Bang. Abang ikut turun yuk.', 'Gue? Turun? Nggak. Nanti gue yang didemo.']); await ajak(C, n, 'Gue masih ngutang pentol dua ribu, {p}. Dua ribu!', [['Mang Udin nggak inget kok, Bang', 'Justru itu. Gue yang inget.'], ['Di kotak saran ada surat anonim. Namanya Zoel', ['Itu kan anonim.', '@me Iya, Bang. Ditulisnya, dari Zoel, anonim.', 'Ya ampun.', 'Ya udah, gue turun. Sekalian bayar yang dua ribu.'], 1], ['Nanti dikasih kerupuk, Bang', 'Kerupuk di sini juga ada.']]); }
+          if (n === 'ratih') { await C.tell(n, 'Aku mau sih nemenin. Tapi aku nggak bisa ngomong di depan orang banyak, {p}.'); await ajak(C, n, 'Ngomong di grup aja aku hapus lagi.', [['Nanti aku tulisin teksnya, Kak', 'Terus tanganku gemeteran, teksnya ikut gemeteran.'], ['Kakak berdiri paling belakang aja', 'Yang paling belakang itu biasanya ditunjuk duluan.'], ['Nggak usah ngomong, Kak. Dengerin aja', ['Dengerin doang?', '@me Tadi aku juga cuma gitu, Kak. Ternyata capek juga.', 'Kalau itu aku bisa. Yuk.'], 1]]); }
+          if (n === 'lestari') { await C.tell(n, 'Ibu mau aja, Nak. Udah lama nggak ke Empang.'); await ajak(C, n, 'Tapi muternya itu lho. Dengkul Ibu udah nggak bisa diajak kompromi.', [['Saya gandeng, Bu', 'Nanti yang jatuh berdua.'], ['Pintu belakangnya nggak dikunci, Bu', ['Lho, nggak dikunci?', '@me Nggak, Bu. Dari kemarin-kemarin juga nggak.', 'Ibu tiap hari lewat situ. Ibu baca kertasnya, ya Ibu muter.', 'Ayo. Ibu kangen sambelnya Bu Nur.'], 1], ['Naik motor Mas Rudi aja, Bu', 'Ibu pakai rok, Nak.']]); }
+          C.stat('gaul', 5); C.catat(C.nama(n), 'Ikut turun.', 1); } },
+        { t: 'Bilang ke Pak Hendra', e: 'd15', p: 'bram', f: async C => {
+          await C.tell('bram', ['Gimana? Minta apa mereka?', '@me Minta pintu belakang dibuka, Pak. Sama minta orang yang nutup.', 'Memang siapa yang nutup?', '@me Saya, Pak.']); C.U.dlgClose(); await C.wait(1300);
+          await C.say('me', 'Kertasnya saya yang nempel, hari pertama. Harusnya sorenya dicopot. Saya lupa.'); await C.tell('bram', ['Yang nyuruh kamu siapa?', '@me Mbak Wulan, Pak.', 'Yang nyuruh Wulan itu saya.', 'Berarti yang nutup bertiga.']);
+          await C.ask('bram', 'Terus kamu mau gimana?', [['Mau saya bilang ke mereka, Pak', ['~ya Bagus.', 'Saya ikut turun. Kamu yang ngomong, saya berdiri di sebelahmu.']], ['Bapak aja yang ngomong', ['Kalau saya yang ngomong, nanti jadinya pengumuman.', 'Kamu aja. Saya berdiri di sebelahmu.']]]);
+          await C.tell('bram', ['@me Oh iya, Pak. Di kotak saran ada yang nulis, lagi diet tapi tetap pengin lewat pintu itu. Inisialnya H.', 'H itu banyak.', 'Heru juga H.', '@me Pak Heru kan udah pensiun, Pak.', 'Ya sudah. Ayo turun.']); } },
+        { t: 'Turun bareng, semuanya nunggu di depan lift', e: 'd16', p: [-4.4, 1.3, 7.4], a: ['Turun', 'door', 'Turun bareng'], r: 1.8, siap: C => { C.muncul('bram', -3.2, 8.5, -2.2, 5); C.muncul('dimas', -2.4, 7.6, -1.6, 5); C.muncul('ratih', -2.9, 6.5, -1.0, 5); C.muncul('lestari', -1.7, 8.5, -1.9, 5); }, f: async C => { await C.demo.turunBareng(); } }]
+    },
+    {
+      id: 'toa', t: 'Siapa orangnya?', d: 'Semua nunggu jawabannya. Yang megang jawabannya cuma satu orang.', s: [
+        { t: 'Ke depan, pinjam toanya Pak RT', e: 'd17', p: [0, 1.7, 11.2], near: 3.6, lv: 1, siap: DM({ massa: 1, copot: 0, joko: 1, rombongan: 1 }), f: async C => { await C.demo.ngaku(); C.stat('wibawa', 15); } },
+        { t: 'Copot kertasnya. Semuanya udah nunggu di pintu belakang', e: 'd18', p: PTB, a: ['Copot', 'hand', 'Copot kertasnya'], r: 1.7, lv: 1, siap: DM({ massa: 0, belakang: 1, copot: 0 }), f: async C => { await C.demo.copot(); } }]
+    },
+    {
+      id: 'tulisan', t: 'Tulisan siapa', d: 'Masih ada satu yang belum kejawab. Bukunya juga belum dibalikin.', s: [
+        { t: 'Balik ke lantai 5', e: 'lantai5', p: [-13.2, 1.3, -7.2], lv: 1, siap: DM({ massa: 0, copot: 1, buku: 1 }) },
+        { t: 'Balikin bukunya ke Pak Acil di pantry', e: 'd20', p: 'ujang', siap: C => { C.muncul('ujang', 4.7, -.55, -.6, 5); }, f: async C => { await C.demo.acil(); } }]
+    }],
+  tamat: 'Pintu belakang kebuka lagi. Kunci kotak saran sekarang dipegang Abun, dan dibukanya tiap Jumat. Surat pertama yang masuk isinya satu baris: sotonya jangan keasinan. Dari H.'
+};
+export const CH = [senin, selasa, rabu, kamis, jumat, malam, acil, galon, empang, tanding, jamu, didemo];

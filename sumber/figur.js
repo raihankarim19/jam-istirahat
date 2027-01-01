@@ -34,5 +34,5 @@ export function figuran(g) {
     }
   };
   return { async siap(lv) { if (jadi[lv] || !D[lv]) return; jadi[lv] = []; try { await buat(lv); } catch (e) { console.warn('figur', e.message); } }, D: jadi,
-    tick(dt, t) { const tutup = g.mode || g.S.zomNow; for (const l in jadi) for (const q of jadi[l]) { q.visible = W.level === +l && !tutup; if (q.visible) kerja(q, dt, t); } if ((lalu -= dt) < 0) { lalu = 3; if (!jadi[W.level]) this.siap(W.level); } } };
+    tick(dt, t) { const tutup = g.mode || g.S.zomNow || g.sepi; for (const l in jadi) for (const q of jadi[l]) { q.visible = W.level === +l && !tutup; if (q.visible) kerja(q, dt, t); } if ((lalu -= dt) < 0) { lalu = 3; if (!jadi[W.level]) this.siap(W.level); } } };
 }
