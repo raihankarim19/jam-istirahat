@@ -4,7 +4,7 @@ import { tween } from './props.js';
 import { buih } from './bantu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, TX = x => -47.9 + Math.max(0, Math.min(7, Math.round((x + 47.9) / .97))) * .97;
 export const keran = x => TX(x);
-export const WL = { mulai: 'Bismillah.', selesai: 'Alhamdulillah. Seger banget.', hemat: 'Kerannya nggak dibiarin ngucur. Bagus, hemat air.', masuk: 'Adem. Kepala rasanya jadi enteng.', me: ['Salat dulu', 'Nanti aja'] };
+export const WL = { mulai: 'Bismillah.', selesai: 'Alhamdulillah, seger banget.', hemat: 'Kerannya nggak dibiarin ngucur. Bagus, hemat air.', masuk: 'Adem. Kepala rasanya jadi enteng.', me: ['Salat dulu', 'Nanti aja'] };
 // name, what to mind, how many times, does it need running water
 const LK = [['Telapak tangan', 'Sampai sela-sela jari.', 3, 1], ['Berkumur', 'Tiga kali, pelan-pelan aja.', 3, 1], ['Hidung', 'Hirup sedikit, terus keluarkan.', 3, 1], ['Wajah', 'Dari dahi sampai bawah dagu.', 3, 1], ['Tangan kanan', 'Sampai siku.', 3, 1], ['Tangan kiri', 'Sampai siku juga.', 3, 1], ['Kepala', 'Usap pakai tangan yang basah.', 1, 0], ['Telinga', 'Luar sama dalam.', 1, 0], ['Kaki kanan', 'Sampai mata kaki.', 3, 1], ['Kaki kiri', 'Terakhir, sampai mata kaki.', 3, 1]];
 export function wudhu(g, up) {
@@ -34,7 +34,7 @@ export function wudhu(g, up) {
       if (tahan && ng <= 0) { const q = p; p += dt / (st[2] === 1 ? 1.9 : 1.02); if (q < .5 && p >= .5) { A.play('basuh', { v: .5, rate: .92 + Math.random() * .2 }); if (!putri && i === 3) { const h = m.head(V()); bu.tambah(h.x, h.y - .06, h.z - .12, 9, { v: .35, t: .4, g: 5, s: .009, c: [.88, .95, 1], a: .75 }); } } if (p >= 1) { p = 0; n++; hit.textContent = st[2] > 1 ? n + '/' + st[2] : ''; if (n >= st[2]) maju(); } } else if (nyala) boros += dt;
     } }; g.cheat = () => { while (i < LK.length) maju(); }; await usai; g.cheat = null; U.miniClose(); A.stop('kr', .06); m.jgT = 0; m.leanT = 0; g.setShot(...c0, P ? 44 : 38, { pf: 1, k: 2.4 });
     // palms open, a short prayer; then a choice
-    const doa = q => { for (const s of [1, -1]) { const v = V(s * .085, 1.16 * k, .27); v.o = { d: V(-s * .12, .62, .78), n: V(-s * .25, .75, -.6) }; m.handT[s > 0 ? 'L' : 'R'] = v; } }; doa(); await wait(1500); await say('me', WL.selesai); g.ach('wudhu'); if (pakai < 26 && boros < 6) await say('me', WL.hemat); m.handT.L = m.handT.R = null; const r = await say('me', 'Udah seger. Langsung ke dalam?', { ch: WL.me }); U.dlgClose(); g.mode = null; bu.o.visible = false; m.hk = m.hw = 0; air.visible = false;
+    const doa = q => { for (const s of [1, -1]) { const v = V(s * .085, 1.16 * k, .27); v.o = { d: V(-s * .12, .62, .78), n: V(-s * .25, .75, -.6) }; m.handT[s > 0 ? 'L' : 'R'] = v; } }; doa(); await wait(1500); await say('me', WL.selesai); g.ach('wudhu'); if (pakai < 26 && boros < 6) await say('me', WL.hemat); m.handT.L = m.handT.R = null; const r = await say('me', 'Nah, udah seger. Langsung ke dalam?', { ch: WL.me }); U.dlgClose(); g.mode = null; bu.o.visible = false; m.hk = m.hw = 0; air.visible = false;
     if (r === 0) { A.stop('kr'); await U.fade('Beberapa menit kemudian', async () => { m.pos.set(-34.2, 0, 11.9); m.yaw = PI / 2; g.setShot(V(-31.4, 1.75, 13.3), V(-34.2, 1.35, 11.9), P ? 46 : 38, { cut: 1, pf: 1 }); g.stat('energi', 12); }, 1500); await say('me', WL.masuk); g.stat('gaul', 2); }
   };
 }

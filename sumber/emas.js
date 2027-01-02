@@ -4,14 +4,14 @@ import { tween, mat } from './props.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, W = 512, H = 816, AT = [3.95, 1.2, -11.5];
 // weight, bar width/height/thickness in metres (about what that much gold takes up), what Intan says
 export const KEPING = [
-  ['1 g', .0092, .0150, .0005, 'Yang satu gram segini, Kak. Lebih kecil dari kuku kelingking.'],
-  ['5 g', .0135, .0225, .0009, 'Lima gram. Biasanya dibeli buat kado atau mahar.'],
-  ['10 g', .0165, .0270, .0012, 'Sepuluh gram. Di tangan udah mulai kerasa beratnya.'],
-  ['25 g', .0200, .0330, .0020, 'Dua puluh lima gram. Coba dimiringin, Kak, ukirannya baru kelihatan.'],
-  ['50 g', .0240, .0400, .0027, 'Lima puluh gram. Tebalnya cuma segitu, tapi mantap dipegang.'],
-  ['100 g', .0265, .0445, .0044, 'Seratus gram. Kira-kira setengah berat HP Kakak, padahal cuma segini.']
+  ['1 g', .0092, .0150, .0005, 'Yang satu gram cuma segini, Kak. Lebih kecil dari kuku kelingking.'],
+  ['5 g', .0135, .0225, .0009, 'Ini lima gram. Biasanya orang beli buat kado atau mahar.'],
+  ['10 g', .0165, .0270, .0012, 'Yang ini sepuluh gram. Di tangan udah mulai kerasa beratnya.'],
+  ['25 g', .0200, .0330, .0020, 'Ini dua puluh lima gram. Coba dimiringin, Kak, ukirannya baru kelihatan.'],
+  ['50 g', .0240, .0400, .0027, 'Lima puluh gram. Tebalnya cuma segitu, tapi mantap lho dipegang.'],
+  ['100 g', .0265, .0445, .0044, 'Nah, ini seratus gram. Kira-kira setengah berat HP Kakak, padahal cuma segini.']
 ];
-export const EL = { buka: 'Siang, Kak. Mau lihat-lihat? Boleh kok, nggak harus beli.', siap: 'Sebentar, saya keluarin nampannya ya.', balik: 'Di belakangnya ada nomor serinya. Tiap keping beda-beda.', tutup: 'Makasih udah mampir ya, Kak. Kapan aja boleh ke sini lagi.', lewat: 'Oke, Kak. Santai aja.', me: ['Mau lihat dari dekat, Mbak', 'Cuma lewat, Mbak'], kagum: 'Berkilau banget ya.' };
+export const EL = { buka: 'Siang, Kak. Mau lihat-lihat? Boleh kok, nggak harus beli.', siap: 'Sebentar ya, saya keluarin nampannya dulu.', balik: 'Di belakangnya ada nomor serinya. Tiap keping beda-beda lho.', tutup: 'Makasih udah mampir ya, Kak. Kapan-kapan boleh kok ke sini lagi.', lewat: 'Oke, Kak. Santai aja.', me: ['Boleh lihat dari dekat, Mbak?', 'Cuma lewat kok, Mbak'], kagum: 'Wah, berkilau banget ya.' };
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 const tex = (c, warna) => { const t = new T.CanvasTexture(c); if (warna) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const huruf = (x, t, X, Y, s, b = 700, al = 'center', sp = 0) => { x.font = `${b} ${s}px "Plus Jakarta Sans",sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = sp + 'px'; x.fillText(t, X, Y); };

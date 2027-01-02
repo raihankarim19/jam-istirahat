@@ -4,11 +4,11 @@ import { mat } from './props.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // free play: who ordered, where they wait, what they say (full bag, half a bag)
 export const AL = {
-  joko: ['Wah, sotonya dateng. Taruh di pos ya.', 'Lho, kuahnya tinggal kenangan. Nggak apa-apa, tetep saya makan.'],
-  salim: ['Alhamdulillah, masih panas. Hati-hati baliknya.', 'Kuahnya sudah duluan sampai di jalan ya. Tidak apa-apa.'],
-  kevin: ['Makasih, Kak! Es tehnya masih penuh.', 'Kak, ini es teh apa es doang?'],
-  sinta: ['Punyaku ya? Makasih, Kak. Rapi banget bungkusnya.', 'Eh, plastiknya basah. Ya udah, sini.'],
-  me: ['Pesanan!', 'Permisi, permisi.', 'Aduh, polisi tidur.', 'Pelan, pelan. Kuahnya.']
+  joko: ['Wah, sotonya dateng! Taruh di pos ya.', 'Lho, kuahnya tinggal kenangan. Nggak apa-apa, tetep saya makan kok.'],
+  salim: ['Alhamdulillah, masih panas. Hati-hati ya baliknya.', 'Kuahnya udah nyampe duluan di jalan ya. Nggak apa-apa.'],
+  kevin: ['Makasih, Kak! Wah, es tehnya masih penuh.', 'Kak... ini es teh apa es doang?'],
+  sinta: ['Punyaku ya? Makasih, Kak. Rapi banget bungkusnya.', 'Eh, plastiknya basah. Ya udah deh, sini.'],
+  me: ['Pesanan!', 'Permisi, permisi.', 'Aduh, polisi tidur!', 'Pelan, pelan. Kuahnya, kuahnya.']
 };
 const TUJU = { joko: [-3.25, 42.6, -PI / 2, 'Pos satpam', 'Soto ayam'], salim: [-33.2, 2.2, PI / 2, 'Masjid Nurul Iman', 'Soto babat'], kevin: [-12.0, -32.6, 0, 'Lapangan', 'Es teh lima'], sinta: [11.6, 21.6, -PI / 2, 'Laswon', 'Nasi rames'] };
 export function antar(g, C, kit) {

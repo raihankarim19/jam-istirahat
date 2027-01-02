@@ -47,7 +47,7 @@ Tempatnya: pantry dan ruang kerja lantai 5, ICT di lantai 2, lobi, galeri emas, 
 | Malam zombie | Tombol kuning lempar, tombol bulat berwarna pakai barang | E lempar, F pakai barang, Q APAR, R galon |
 | Manusia Telang | Tombol biru | E pukul, Q sembur, R lari, T tumpah ruah |
 
-Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 58 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
+Game mulai setelah mengunduh sekitar 6 MB. Sisanya, termasuk suara dan lantai lain, menyusul sambil main, totalnya sekitar 65 MB kalau semua tempat didatangi. Kunjungan berikutnya hampir tidak mengunduh apa-apa lagi. Kalau terasa berat, buka peta kecil di kanan atas, pilih Pengaturan, lalu ganti Grafis ke Ringan.
 
 ## Isi folder
 
